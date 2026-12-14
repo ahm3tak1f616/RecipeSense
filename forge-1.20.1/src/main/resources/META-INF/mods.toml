@@ -1,14 +1,14 @@
 modLoader = "javafml"
 loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
-issueTrackerURL = "https://github.com/ahm3tak1f616/Craftsense/issues"
+issueTrackerURL = "https://github.com/ahm3tak1f616/RecipeSense/issues"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 logoFile = "icon.png"
-displayURL = "https://github.com/ahm3tak1f616/Craftsense"
+displayURL = "https://github.com/ahm3tak1f616/RecipeSense"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
 

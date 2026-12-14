@@ -1,10 +1,10 @@
-# Craftsense
+# RecipeSense
 
-![An isometric crafting table with a glowing 3x3 recipe grid teaches MineColonies crafter huts on a warm workshop island against a deep forge-umber background.](https://raw.githubusercontent.com/ahm3tak1f616/Craftsense/main/docs/assets/craftsense-banner.png)
+![An isometric crafting table with a glowing 3x3 recipe grid teaches MineColonies crafter huts on a warm workshop island against a deep forge-umber background.](https://raw.githubusercontent.com/ahm3tak1f616/RecipeSense/main/docs/assets/recipesense-banner.png)
 
 Automatic, rule-abiding recipe teaching for MineColonies crafters: teaches open colony demand and optional hut staples on a slot budget while respecting building levels, University research, and player-taught recipes.
 
-[![CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/craftsense) [![Modrinth](https://img.shields.io/badge/Modrinth-Download-1BD96A?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/craftsense) [![GitHub Releases](https://img.shields.io/badge/GitHub-Releases-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ahm3tak1f616/Craftsense/releases)
+[![CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/recipesense) [![Modrinth](https://img.shields.io/badge/Modrinth-Download-1BD96A?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/recipesense) [![GitHub Releases](https://img.shields.io/badge/GitHub-Releases-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ahm3tak1f616/RecipeSense/releases)
 
 [Install](#install) · [Settings](#settings) · [Commands](#commands) · [Customization](#customization) · [Compatibility](#compatibility)
 
@@ -16,7 +16,7 @@ Automatic, rule-abiding recipe teaching for MineColonies crafters: teaches open 
 <tr>
 <td width="50%" valign="top">
 <h3>📦 Demand-Driven Teaching</h3>
-Scans open colony requests every <strong>10 seconds</strong> by default across crafting and smelting modules (<code>DEMAND_DRIVEN</code>), optionally pre-teaches baseline hut staples (<code>PROACTIVE</code>), or waits for <code>/craftsense sync</code> (<code>MANUAL_ONLY</code>).
+Scans open colony requests every <strong>10 seconds</strong> by default across crafting and smelting modules (<code>DEMAND_DRIVEN</code>), optionally pre-teaches baseline hut staples (<code>PROACTIVE</code>), or waits for <code>/recipesense sync</code> (<code>MANUAL_ONLY</code>).
 </td>
 <td width="50%" valign="top">
 <h3>🛡️ Progression &amp; Slot Caps</h3>
@@ -26,7 +26,7 @@ Checks each recipe's building-level requirement, University research unlocks, an
 <tr>
 <td valign="top">
 <h3>🔒 Manual Recipe Protection</h3>
-Reserves free slots (<strong>2 per hut</strong> by default) for player-taught recipes and tracks Craftsense-added recipes in <code>SavedData</code> so <code>auto_prune_unused</code> and <code>/craftsense clear-auto</code> never remove manual recipes.
+Reserves free slots (<strong>2 per hut</strong> by default) for player-taught recipes and tracks RecipeSense-added recipes in <code>SavedData</code> so <code>auto_prune_unused</code> and <code>/recipesense clear-auto</code> never remove manual recipes.
 </td>
 <td valign="top">
 <h3>🎛️ Modpack-Ready Filters</h3>
@@ -45,14 +45,14 @@ Choose the jar that matches **both** your Minecraft version and loader:
 | <strong>1.20.1</strong> | Forge 47.3.0+      | 17   | 1.1.0+       | <code>-1.20.1-forge.jar</code>    |
 
 1. Install **NeoForge 21.1.268+** (Minecraft **1.21.1**) or **Forge 47.3.0+** (Minecraft **1.20.1**) and **MineColonies 1.1.0+**.
-2. Drop the matching JAR (for example, `craftsense-1.0.0-1.21.1-neoforge.jar` or `craftsense-1.0.0-1.20.1-forge.jar`) into your `mods/` folder.
+2. Drop the matching JAR (for example, `recipesense-1.0.0-1.21.1-neoforge.jar` or `recipesense-1.0.0-1.20.1-forge.jar`) into your `mods/` folder.
 3. Launch the game and open a world with an active colony.
 
-**Playing on a multiplayer server?** Install Craftsense on the server. Players can also install it on the client to use **Mods → Craftsense → Config**; saving edits on a remote server requires OP level 2 or editing `config/craftsense-common.toml` on the server.
+**Playing on a multiplayer server?** Install RecipeSense on the server. Players can also install it on the client to use **Mods → RecipeSense → Config**; saving edits on a remote server requires OP level 2 or editing `config/recipesense-common.toml` on the server.
 
 ## Settings
 
-Open **Mods → Craftsense → Config** in-game, or edit `config/craftsense-common.toml`:
+Open **Mods → RecipeSense → Config** in-game, or edit `config/recipesense-common.toml`:
 
 - **General:** `enabled` (`true`), `teaching_mode` (`DEMAND_DRIVEN`, `PROACTIVE`, or `MANUAL_ONLY`), `scan_interval_seconds` (`10`, range `1`–`300`), `notify_players` (`true`), `debug_logging` (`false`).
 - **Balance:** `reserved_free_slots` (`2`, range `0`–`64`), `protect_manual_recipes` (`true`), `max_recipes_per_scan` (`3`, range `1`–`64`), `respect_building_level` (`true`), `respect_research` (`true`), `auto_prune_unused` (`false`).
@@ -63,16 +63,16 @@ Open **Mods → Craftsense → Config** in-game, or edit `config/craftsense-comm
 
 All commands run on the server and target the colony at your position (or your owned colony):
 
-- `/craftsense status` — Print enabled state, teaching mode, auto-taught vs. manual recipe counts, free/reserved slots, and open demand count. *(Colony member or OP level 2)*
-- `/craftsense preview [hut|all]` — Dry-run the planner for the colony or a single hut type and list planned vs. skipped recipes without modifying huts. *(Colony member or OP level 2)*
-- `/craftsense sync [hut|all]` — Run an immediate teaching pass for the colony or a single hut type. *(Colony Officer / `MANAGE_HUTS` or OP level 2)*
-- `/craftsense toggle` — Enable or disable automatic recipe teaching. *(Colony Officer / `MANAGE_HUTS` or OP level 2)*
-- `/craftsense clear-auto [hut|all]` — Remove Craftsense-tracked auto-taught recipes in the colony or one hut type while keeping manual recipes intact. *(Colony Officer / `MANAGE_HUTS` or OP level 2)*
-- `/craftsense reload` — Reload `config/craftsense-common.toml` and apply updated settings immediately. *(OP level 2)*
+- `/recipesense status` — Print enabled state, teaching mode, auto-taught vs. manual recipe counts, free/reserved slots, and open demand count. *(Colony member or OP level 2)*
+- `/recipesense preview [hut|all]` — Dry-run the planner for the colony or a single hut type and list planned vs. skipped recipes without modifying huts. *(Colony member or OP level 2)*
+- `/recipesense sync [hut|all]` — Run an immediate teaching pass for the colony or a single hut type. *(Colony Officer / `MANAGE_HUTS` or OP level 2)*
+- `/recipesense toggle` — Enable or disable automatic recipe teaching. *(Colony Officer / `MANAGE_HUTS` or OP level 2)*
+- `/recipesense clear-auto [hut|all]` — Remove RecipeSense-tracked auto-taught recipes in the colony or one hut type while keeping manual recipes intact. *(Colony Officer / `MANAGE_HUTS` or OP level 2)*
+- `/recipesense reload` — Reload `config/recipesense-common.toml` and apply updated settings immediately. *(OP level 2)*
 
 ## Customization
 
-Modpack authors can restrict huts, disable staple pre-teaching, or filter outputs directly in `config/craftsense-common.toml`:
+Modpack authors can restrict huts, disable staple pre-teaching, or filter outputs directly in `config/recipesense-common.toml`:
 
 ```toml
 [crafters]
@@ -87,7 +87,7 @@ mod_blacklist = ["create"]
 tag_blacklist = ["#c:ingots/brass"]
 ```
 
-When `item_whitelist` is non-empty, Craftsense only teaches output item IDs present in that list.
+When `item_whitelist` is non-empty, RecipeSense only teaches output item IDs present in that list.
 
 ## Compatibility
 
@@ -100,9 +100,9 @@ When `item_whitelist` is non-empty, Craftsense only teaches output item IDs pres
 
 ## Help and support
 
-[**Report a bug**](https://github.com/ahm3tak1f616/Craftsense/issues) with your Minecraft, NeoForge/Forge, MineColonies, and Craftsense versions, reproduction steps, and a `latest.log` or `/craftsense status` output.
+[**Report a bug**](https://github.com/ahm3tak1f616/RecipeSense/issues) with your Minecraft, NeoForge/Forge, MineColonies, and RecipeSense versions, reproduction steps, and a `latest.log` or `/recipesense status` output.
 
-[GitHub](https://github.com/ahm3tak1f616) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/craftsense) · [Modrinth](https://modrinth.com/mod/craftsense) · DevStand · [Changelog](CHANGELOG.md)
+[GitHub](https://github.com/ahm3tak1f616) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/recipesense) · [Modrinth](https://modrinth.com/mod/recipesense) · DevStand · [Changelog](CHANGELOG.md)
 
 **Modpacks are welcome with credit.** Mod code is licensed under the **GNU GPLv3** ([LICENSE](LICENSE)).
 
@@ -115,16 +115,16 @@ Install **JDK 17** and **JDK 21**, then run the Gradle wrapper from the reposito
 **Windows / PowerShell**
 
 ```powershell
-git clone https://github.com/ahm3tak1f616/Craftsense.git
-cd Craftsense
+git clone https://github.com/ahm3tak1f616/RecipeSense.git
+cd RecipeSense
 .\gradlew.bat build --console=plain
 ```
 
 **Linux / macOS**
 
 ```bash
-git clone https://github.com/ahm3tak1f616/Craftsense.git
-cd Craftsense
+git clone https://github.com/ahm3tak1f616/RecipeSense.git
+cd RecipeSense
 ./gradlew build --console=plain
 ```
 

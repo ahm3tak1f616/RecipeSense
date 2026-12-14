@@ -1,4 +1,4 @@
-name: Build Craftsense
+name: Build RecipeSense
 on:
   workflow_call:
 permissions:
@@ -17,9 +17,9 @@ jobs:
       - name: Store production jars
         uses: actions/upload-artifact@v4
         with:
-          name: craftsense-jars
+          name: recipesense-jars
           path: |
-            build/libs/craftsense-*-1.20.1-forge.jar
-            build/libs/craftsense-*-1.21.1-neoforge.jar
+            build/libs/recipesense-*-1.20.1-forge.jar
+            build/libs/recipesense-*-1.21.1-neoforge.jar
           if-no-files-found: error
           retention-days: 14
