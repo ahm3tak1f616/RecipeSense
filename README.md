@@ -39,10 +39,10 @@ Filter outputs by mod namespace, item ID whitelist or blacklist, item tag blackl
 
 Choose the jar that matches **both** your Minecraft version and loader:
 
-| Minecraft               | Loader             | Java | MineColonies | File ending                       |
-| ----------------------- | ------------------ | ---- | ------------ | --------------------------------- |
-| <strong>1.21.1</strong> | NeoForge 21.1.268+ | 21   | 1.1.0+       | <code>-1.21.1-neoforge.jar</code> |
-| <strong>1.20.1</strong> | Forge 47.3.0+      | 17   | 1.1.0+       | <code>-1.20.1-forge.jar</code>    |
+| Minecraft               | Loader             | Java | File ending                       | Status    |
+| ----------------------- | ------------------ | ---- | --------------------------------- | --------- |
+| <strong>1.21.1</strong> | NeoForge 21.1.268+ | 21   | <code>-1.21.1-neoforge.jar</code> | Available |
+| <strong>1.20.1</strong> | Forge 47.3.0+      | 17   | <code>-1.20.1-forge.jar</code>    | Available |
 
 1. Install **NeoForge 21.1.268+** (Minecraft **1.21.1**) or **Forge 47.3.0+** (Minecraft **1.20.1**) and **MineColonies 1.1.0+**.
 2. Drop the matching JAR (for example, `recipesense-1.0.0-1.21.1-neoforge.jar` or `recipesense-1.0.0-1.20.1-forge.jar`) into your `mods/` folder.
@@ -100,11 +100,11 @@ When `item_whitelist` is non-empty, RecipeSense only teaches output item IDs pre
 
 ## Help and support
 
-[**Report a bug**](https://github.com/ahm3tak1f616/RecipeSense/issues) with your Minecraft, NeoForge/Forge, MineColonies, and RecipeSense versions, reproduction steps, and a `latest.log` or `/recipesense status` output.
+**[Report a bug](https://github.com/ahm3tak1f616/RecipeSense/issues)** with your Minecraft, NeoForge/Forge, MineColonies, and RecipeSense versions, reproduction steps, and a `latest.log` or `/recipesense status` output.
 
-[GitHub](https://github.com/ahm3tak1f616) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/recipesense) · [Modrinth](https://modrinth.com/mod/recipesense) · DevStand · [Changelog](CHANGELOG.md)
+[Changelog](https://github.com/ahm3tak1f616/RecipeSense/blob/main/CHANGELOG.md) · [Support development on Patreon](https://www.patreon.com/ahmetakif616)
 
-**Modpacks are welcome with credit.** Mod code is licensed under the **GNU GPLv3** ([LICENSE](LICENSE)).
+**Modpacks are welcome with credit.** Mod code is licensed under the **GNU GPLv3** ([LICENSE](https://github.com/ahm3tak1f616/RecipeSense/blob/main/LICENSE)).
 
 ## Development
 
