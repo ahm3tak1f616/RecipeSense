@@ -8,10 +8,32 @@ Automatic, rule-abiding recipe teaching for MineColonies crafters: teaches open 
 
 [Install](#install) · [Settings](#settings) · [Commands](#commands) · [Customization](#customization) · [Compatibility](#compatibility)
 
-|                                                                                                                                                                                                                                                                                                                             |                                                                                                                                                                                                                                                                                                                             |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <h3>📦 Demand-Driven Teaching</h3>Scans open colony requests every <strong>10 seconds</strong> by default across crafting and smelting modules (<code>DEMAND_DRIVEN</code>), optionally pre-teaches baseline hut staples (<code>PROACTIVE</code>), or waits for <code>/craftsense sync</code> (<code>MANUAL_ONLY</code>). | <h3>🛡️ Progression &amp; Slot Caps</h3>Checks each recipe's building-level requirement, University research unlocks, and per-scan rate limits (<strong>3 recipes/scan</strong> by default) so huts never learn gated or endgame recipes early.                                                                                   |
-| <h3>🔒 Manual Recipe Protection</h3>Reserves free slots (<strong>2 per hut</strong> by default) for player-taught recipes and tracks Craftsense-added recipes in <code>SavedData</code> so <code>auto_prune_unused</code> and <code>/craftsense clear-auto</code> never remove manual recipes.                                   | <h3>🎛️ Modpack-Ready Filters</h3>Filter outputs by mod namespace, item ID whitelist or blacklist, item tag blacklist, or excluded hut IDs, plus a global switch for modded recipes (<code>allow_modded_recipes</code>).                                                                                                   |
+> 🏘️ **Building a living colony?** Complete the trilogy with my companion mods:
+> - **AmbientColony** — positional client-side soundscapes for 52 buildings, belfry bells, and living town ambience with zero server overhead. ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/ambientcolony) · [Modrinth](https://modrinth.com/mod/ambientcolony))
+> - **Safepaths** — dynamic footstep trails, customizable road speed bonuses, and natural path decay with citizen permission support. ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/safepaths) · [Modrinth](https://modrinth.com/mod/safepaths))
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<h3>📦 Demand-Driven Teaching</h3>
+Scans open colony requests every <strong>10 seconds</strong> by default across crafting and smelting modules (<code>DEMAND_DRIVEN</code>), optionally pre-teaches baseline hut staples (<code>PROACTIVE</code>), or waits for <code>/craftsense sync</code> (<code>MANUAL_ONLY</code>).
+</td>
+<td width="50%" valign="top">
+<h3>🛡️ Progression &amp; Slot Caps</h3>
+Checks each recipe's building-level requirement, University research unlocks, and per-scan rate limits (<strong>3 recipes/scan</strong> by default) so huts never learn gated or endgame recipes early.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>🔒 Manual Recipe Protection</h3>
+Reserves free slots (<strong>2 per hut</strong> by default) for player-taught recipes and tracks Craftsense-added recipes in <code>SavedData</code> so <code>auto_prune_unused</code> and <code>/craftsense clear-auto</code> never remove manual recipes.
+</td>
+<td valign="top">
+<h3>🎛️ Modpack-Ready Filters</h3>
+Filter outputs by mod namespace, item ID whitelist or blacklist, item tag blacklist, or excluded hut IDs, plus a global switch for modded recipes (<code>allow_modded_recipes</code>).
+</td>
+</tr>
+</table>
 
 ## Install
 
