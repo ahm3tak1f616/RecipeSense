@@ -1,0 +1,57 @@
+# Build output and caches
+.gradle/
+build/
+out/
+bin/
+*.class
+
+# IDE files
+.idea/
+.run/
+.vscode/
+*.iws
+*.iml
+*.ipr
+.apt_generated
+.classpath
+.eclipse/
+.factorypath
+.project
+.settings/
+local.properties
+
+# Local agent/tool caches
+.ai/
+.agentbridge/
+.agents/
+.codex/
+.gemini/
+.junie/
+
+# OS and editor temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*~
+*.swp
+*.swo
+*.tmp
+
+# Logs and JVM diagnostics
+logs/
+crash-reports/
+.mixin.out/
+*.log
+*.log.gz
+*.hprof
+*.jfr
+hs_err_pid*
+replay_pid*
+
+# Minecraft development and local Maven output
+run/
+run-data/
+repo/
+*.toml.bak
+*.toml.bak.*
+**/src/generated/**/.cache/

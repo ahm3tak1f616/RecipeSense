@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Craftsense modern icon</title>
+<desc id="desc">An isometric crafting table with a glowing 3x3 recipe grid on a mossy workshop island, on a deep forge-umber background.</desc>
+<defs>
+<linearGradient id="forge" x1="0" y1="0" x2="1" y2="1">
+  <stop stop-color="#1b100b"/>
+  <stop offset=".6" stop-color="#2e1b12"/>
+  <stop offset="1" stop-color="#4d2e1e"/>
+</linearGradient>
+<linearGradient id="meadow" x1="0" y1="0" x2="0.8" y2="1">
+  <stop stop-color="#6d7a53"/>
+  <stop offset="1" stop-color="#445238"/>
+</linearGradient>
+<linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+  <stop stop-color="#b5a38d"/>
+  <stop offset="1" stop-color="#857461"/>
+</linearGradient>
+<radialGradient id="air">
+  <stop stop-color="#f0a354" stop-opacity=".26"/>
+  <stop offset="1" stop-color="#f0a354" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="forgeGlow">
+  <stop stop-color="#ffd266" stop-opacity=".30"/>
+  <stop offset="1" stop-color="#ffd266" stop-opacity="0"/>
+</radialGradient>
+<pattern id="grassDetail" width="52" height="36" patternUnits="userSpaceOnUse">
+  <path d="M4 9h10v3H4zm28 17h8v3h-8z" fill="#95a375" opacity=".38"/>
+  <path d="M33 6h8v3h-8zM13 28h7v3h-7z" fill="#2c3825" opacity=".48"/>
+</pattern>
+<clipPath id="islandClip">
+  <path d="M0 180 330 28 640 180 310 344Z"/>
+</clipPath>
+</defs>
+
+<rect width="512" height="512" rx="68" fill="url(#forge)"/>
+<ellipse cx="260" cy="212" rx="260" ry="250" fill="url(#air)"/>
+<ellipse cx="256" cy="408" rx="207" ry="18" fill="#0d0603" opacity=".55"/>
+
+<g transform="translate(25 88) scale(.72)">
+  <!-- Isometric base island -->
+  <path d="M0 180 330 28 640 180 310 344v32L0 212Z" fill="#664835"/>
+  <path d="m310 344 330-164v32L310 376Z" fill="#3e2a1f"/>
+  <path d="M0 180 310 344v9L0 189Z" fill="#9c9e72" opacity=".42"/>
+  <path d="M0 180 330 28 640 180 310 344Z" fill="url(#meadow)"/>
+  <path d="M0 180 330 28 640 180 310 344Z" fill="url(#grassDetail)" opacity=".35"/>
+
+  <!-- Flagstone courtyard path leading up to the crafting table -->
+  <g clip-path="url(#islandClip)">
+    <path d="M244 334C274 294 318 264 384 236" fill="none" stroke="#473c32" stroke-width="44" stroke-linecap="round"/>
+    <path d="M244 334C274 294 318 264 384 236" fill="none" stroke="url(#stone)" stroke-width="34" stroke-linecap="round"/>
+    <path d="m268 302 12-6m22-17 13-6m27-14 11-5" stroke="#594a3d" stroke-width="4" opacity=".45"/>
+    <ellipse cx="326" cy="220" rx="145" ry="72" fill="url(#forgeGlow)"/>
+    <!-- Directional ground cast shadow -->
+    <polygon points="322,248 421.4,199.7 460,219 360.6,267.3" fill="#242b1c" opacity=".32"/>
+  </g>
+
+  <!-- Grass tufts & warm sparks -->
+  <g fill="#8ea36d" opacity=".78">
+    <path d="m80 186 5-14 4 13 7-6-4 12Zm404-28 5-14 4 13 7-6-4 12ZM418 268l5-14 4 13 7-6-4 12ZM165 146l5-14 4 13 7-6-4 12Z"/>
+  </g>
+  <g fill="#f5c469" opacity=".88">
+    <rect x="122" y="222" width="5" height="5"/>
+    <rect x="488" y="206" width="5" height="5"/>
+    <rect x="382" y="286" width="4" height="4"/>
+  </g>
+
+  <!-- Hero Isometric Crafting Table -->
+<g transform="translate(322 248) scale(1.38)">
+  <path d="M0 0 -72.0 -35.0v-78.0L0 -78.0Z" fill="#c78a4e"/>
+  <path d="M0 0 72.0 -35.0v-78.0L0 -78.0Z" fill="#945f33"/>
+  <path d="M-23.8 -11.6v-78.0M23.8 -11.6v-78.0M-48.2 -23.5v-78.0M48.2 -23.5v-78.0" fill="none" stroke="#633b1d" stroke-width="2.5" opacity=".45"/>
+  <path d="M0 -78.0 -72.0 -113.0v16L0 -62.0Z" fill="#a86d38"/>
+  <path d="M0 -78.0 72.0 -113.0v16L0 -62.0Z" fill="#7a4b24"/>
+  <polygon points="-13.0,-62.5 -27.4,-69.5 -27.4,-32.0 -13.0,-29.7" fill="#d8dee8" opacity=".88"/>
+  <polygon points="-10.8,-66.1 -29.5,-75.2 -29.5,-67.4 -10.8,-58.3" fill="#4d2c15"/>
+  <polygon points="-47.5,-71.5 -54.0,-74.6 -54.0,-40.3 -47.5,-37.1" fill="#5c3518"/>
+  <polygon points="-38.9,-76.6 -61.9,-87.8 -61.9,-75.3 -38.9,-64.1" fill="#6d788a"/>
+  <polygon points="13.0,-64.0 44.6,-79.4 44.6,-40.4 13.0,-25.0" fill="#f2dfc0" opacity=".92"/>
+  <line x1="18.0" y1="-55.5" x2="39.6" y2="-66.0" stroke="#8c5a32" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="18.0" y1="-46.2" x2="39.6" y2="-56.7" stroke="#8c5a32" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="18.0" y1="-36.8" x2="39.6" y2="-47.3" stroke="#8c5a32" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="53.3,-82.1 60.5,-85.6 60.5,-46.6 53.3,-43.1" fill="#c5ccd6" opacity=".82"/>
+  <path d="M-72.0 -35.0 0 0 72.0 -35.0M-72.0 -113.0 0 -78.0 72.0 -113.0M0 0V-78.0M-72.0 -35.0V-113.0M72.0 -35.0V-113.0" fill="none" stroke="#472813" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M0 -78.0 -72.0 -113.0 0 -148.0 72.0 -113.0Z" fill="#dba869" stroke="#472813" stroke-width="4.5" stroke-linejoin="round"/>
+  <polygon points="0.0,-141.0 -57.6,-113.0 0.0,-85.0 57.6,-113.0" fill="#543018"/>
+  <polygon points="0.0,-137.4 -14.6,-130.3 0.0,-123.2 14.6,-130.3" fill="#ffd466" stroke="#fff6cf" stroke-width="1.6" stroke-linejoin="round"/>
+  <polygon points="17.8,-128.7 3.2,-121.6 17.8,-114.5 32.4,-121.6" fill="#ffd466" stroke="#fff6cf" stroke-width="1.6" stroke-linejoin="round"/>
+  <polygon points="35.5,-120.1 20.9,-113.0 35.5,-105.9 50.1,-113.0" fill="#ffd466" stroke="#fff6cf" stroke-width="1.6" stroke-linejoin="round"/>
+  <polygon points="-17.8,-128.7 -32.4,-121.6 -17.8,-114.5 -3.2,-121.6" fill="#704223" stroke="#472813" stroke-width="1.0" stroke-linejoin="round"/>
+  <polygon points="0.0,-120.1 -14.6,-113.0 0.0,-105.9 14.6,-113.0" fill="#e89a48" stroke="#ffdfa8" stroke-width="1.4" stroke-linejoin="round"/>
+  <polygon points="17.8,-111.5 3.2,-104.4 17.8,-97.3 32.4,-104.4" fill="#704223" stroke="#472813" stroke-width="1.0" stroke-linejoin="round"/>
+  <polygon points="-35.5,-120.1 -50.1,-113.0 -35.5,-105.9 -20.9,-113.0" fill="#704223" stroke="#472813" stroke-width="1.0" stroke-linejoin="round"/>
+  <polygon points="-17.8,-111.5 -32.4,-104.4 -17.8,-97.3 -3.2,-104.4" fill="#e89a48" stroke="#ffdfa8" stroke-width="1.4" stroke-linejoin="round"/>
+  <polygon points="0.0,-102.8 -14.6,-95.7 0.0,-88.6 14.6,-95.7" fill="#704223" stroke="#472813" stroke-width="1.0" stroke-linejoin="round"/>
+  <g opacity=".82">
+    <polygon points="0.0,-168.2 -51.8,-143.0 0.0,-117.8 51.8,-143.0" fill="#ffd466" fill-opacity=".10" stroke="#ffd466" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+    <line x1="0.0" y1="-141.2" x2="0.0" y2="-168.2" stroke="#ffcf6b" stroke-width="1.4" opacity=".35"/>
+    <line x1="-51.8" y1="-116.0" x2="-51.8" y2="-143.0" stroke="#ffcf6b" stroke-width="1.4" opacity=".35"/>
+    <line x1="0.0" y1="-90.8" x2="0.0" y2="-117.8" stroke="#ffcf6b" stroke-width="1.4" opacity=".35"/>
+    <line x1="51.8" y1="-116.0" x2="51.8" y2="-143.0" stroke="#ffcf6b" stroke-width="1.4" opacity=".35"/>
+    <rect x="-22" y="-170" width="6" height="6" rx="1" fill="#ffe184" opacity=".9"/>
+    <rect x="16" y="-182" width="5" height="5" rx="1" fill="#ffb85c" opacity=".85"/>
+    <rect x="-2" y="-194" width="7" height="7" rx="1.2" fill="#fff0b8" opacity=".95"/>
+    <rect x="34" y="-160" width="4" height="4" rx="1" fill="#ffe184" opacity=".7"/>
+  </g>
+</g>
+</g>
+
+<rect x="1" y="1" width="510" height="510" rx="67" fill="none" stroke="#f2c68f" stroke-opacity=".16"/>
+</svg>

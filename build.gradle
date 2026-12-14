@@ -1,0 +1,94 @@
+plugins {
+    id 'base'
+    id 'java-base'
+}
+
+version = mod_version
+group = mod_group_id
+
+def targets = [
+        NeoForge: [directory: 'neoforge-1.21.1', java: 21, suffix: '1.21.1-neoforge'],
+        Forge: [directory: 'forge-1.20.1', java: 17, suffix: '1.20.1-forge']
+]
+def orderedBuildTasks = []
+def cleanTasks = []
+def buildTasks = []
+
+targets.each { name, target ->
+    def launcher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(target.java) }
+
+    def cleanTask = tasks.register("clean${name}", Exec) {
+        group = 'build'
+        description = "Runs clean for ${target.directory}."
+        workingDir target.directory
+        doFirst {
+            def windows = System.getProperty('os.name').toLowerCase().contains('windows')
+            def arguments = ['clean', '--no-daemon', '--console=plain', '--max-workers=2']
+            environment 'JAVA_HOME', launcher.get().metadata.installationPath.asFile.absolutePath
+            commandLine(windows ? ['cmd', '/c', 'gradlew.bat'] + arguments : ['sh', './gradlew'] + arguments)
+        }
+    }
+    cleanTasks.add(cleanTask)
+
+    tasks.register("compile${name}", Exec) {
+        group = 'build'
+        description = "Runs compileJava for ${target.directory}."
+        workingDir target.directory
+        dependsOn ':common:build'
+        mustRunAfter cleanTask
+        mustRunAfter 'clean'
+        doFirst {
+            def windows = System.getProperty('os.name').toLowerCase().contains('windows')
+            def arguments = ['compileJava', '--no-daemon', '--console=plain', '--max-workers=2']
+            arguments.add("--warning-mode=${gradle.startParameter.warningMode.name().toLowerCase(Locale.ROOT)}")
+            if (gradle.startParameter.offline) arguments.add('--offline')
+            if (gradle.startParameter.refreshDependencies) arguments.add('--refresh-dependencies')
+            if (!gradle.startParameter.buildCacheEnabled) arguments.add('--no-build-cache')
+            environment 'JAVA_HOME', launcher.get().metadata.installationPath.asFile.absolutePath
+            commandLine(windows ? ['cmd', '/c', 'gradlew.bat'] + arguments : ['sh', './gradlew'] + arguments)
+        }
+    }
+
+    def previousBuilds = orderedBuildTasks.toList()
+    def buildTask = tasks.register("build${name}", Exec) {
+        group = 'build'
+        description = "Runs build for ${target.directory}."
+        workingDir target.directory
+        dependsOn ':common:build'
+        mustRunAfter previousBuilds
+        mustRunAfter cleanTask
+        mustRunAfter 'clean'
+        doFirst {
+            def windows = System.getProperty('os.name').toLowerCase().contains('windows')
+            def arguments = ['build', '--no-daemon', '--console=plain', '--max-workers=2']
+            arguments.add("--warning-mode=${gradle.startParameter.warningMode.name().toLowerCase(Locale.ROOT)}")
+            if (gradle.startParameter.offline) arguments.add('--offline')
+            if (gradle.startParameter.refreshDependencies) arguments.add('--refresh-dependencies')
+            if (!gradle.startParameter.buildCacheEnabled) arguments.add('--no-build-cache')
+            environment 'JAVA_HOME', launcher.get().metadata.installationPath.asFile.absolutePath
+            commandLine(windows ? ['cmd', '/c', 'gradlew.bat'] + arguments : ['sh', './gradlew'] + arguments)
+        }
+    }
+    orderedBuildTasks.add(buildTask)
+    buildTasks.add(buildTask)
+}
+
+tasks.register('collectJars', Sync) {
+    group = 'build'
+    description = 'Collects the two production mod jars in build/libs.'
+    dependsOn buildTasks
+    into layout.buildDirectory.dir('libs')
+    targets.values().each { target ->
+        from("${target.directory}/build/libs") {
+            include "${mod_id}-${mod_version}-${target.suffix}.jar"
+        }
+    }
+}
+
+tasks.named('assemble') { dependsOn 'collectJars' }
+
+tasks.named('clean', Delete) {
+    dependsOn cleanTasks
+    dependsOn ':common:clean'
+    setDelete([layout.buildDirectory.dir('libs')])
+}
