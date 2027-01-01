@@ -1,4 +1,7 @@
 {
+  "fml.menu.mods.info.description.recipesense": "Let your colony teach its own crafters: huts learn from open demand, follow building levels and University research, and protect manual slots. Customize modes, slot budgets, and filters for progression-safe MineColonies recipe automation.",
+  "neoforge.screen.mods.info.description.recipesense": "Let your colony teach its own crafters: huts learn from open demand, follow building levels and University research, and protect manual slots. Customize modes, slot budgets, and filters for progression-safe MineColonies recipe automation.",
+  "modmenu.descriptionTranslation.recipesense": "Let your colony teach its own crafters: huts learn from open demand, follow building levels and University research, and protect manual slots. Customize modes, slot budgets, and filters for progression-safe MineColonies recipe automation.",
   "recipesense.configuration.title": "RecipeSense Settings",
   "recipesense.gui.settings.general": "General",
   "recipesense.gui.settings.balance": "Balance",

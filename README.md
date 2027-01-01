@@ -2,7 +2,7 @@
 
 ![An isometric crafting table with a glowing 3x3 recipe grid teaches MineColonies crafter huts on a warm workshop island against a deep forge-umber background.](https://raw.githubusercontent.com/ahm3tak1f616/RecipeSense/main/docs/assets/recipesense-banner.png)
 
-Automatic, rule-abiding recipe teaching for MineColonies crafters: teaches open colony demand and optional hut staples on a slot budget while respecting building levels, University research, and player-taught recipes.
+Let your colony teach its own crafters: huts learn from open demand, follow building levels and University research, and protect manual slots. Customize modes, slot budgets, and filters for progression-safe MineColonies recipe automation.
 
 [![CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/recipesense) [![Modrinth](https://img.shields.io/badge/Modrinth-Download-1BD96A?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/recipesense) [![GitHub Releases](https://img.shields.io/badge/GitHub-Releases-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ahm3tak1f616/RecipeSense/releases)
 
@@ -15,22 +15,22 @@ Automatic, rule-abiding recipe teaching for MineColonies crafters: teaches open 
 <table>
 <tr>
 <td width="50%" valign="top">
-<h3>📦 Demand-Driven Teaching</h3>
-Scans open colony requests every <strong>10 seconds</strong> by default across crafting and smelting modules (<code>DEMAND_DRIVEN</code>), optionally pre-teaches baseline hut staples (<code>PROACTIVE</code>), or waits for <code>/recipesense sync</code> (<code>MANUAL_ONLY</code>).
+<h3>📦 Demand-driven teaching</h3>
+Scans open colony requests every <strong>10 seconds</strong> by default across crafting and smelting huts. Keep it purely demand-driven, pre-teach baseline hut staples proactively, or switch to manual mode and run <code>/recipesense sync</code> whenever you want.
 </td>
 <td width="50%" valign="top">
-<h3>🛡️ Progression &amp; Slot Caps</h3>
-Checks each recipe's building-level requirement, University research unlocks, and per-scan rate limits (<strong>3 recipes/scan</strong> by default) so huts never learn gated or endgame recipes early.
+<h3>🛡️ Progression &amp; slot caps</h3>
+Checks each recipe's building-level requirement, University research unlocks, and per-scan rate limits (<strong>3 recipes per scan</strong> by default). Crafters grow alongside your colony and never learn gated or endgame recipes early.
 </td>
 </tr>
 <tr>
 <td valign="top">
-<h3>🔒 Manual Recipe Protection</h3>
-Reserves free slots (<strong>2 per hut</strong> by default) for player-taught recipes and tracks RecipeSense-added recipes in <code>SavedData</code> so <code>auto_prune_unused</code> and <code>/recipesense clear-auto</code> never remove manual recipes.
+<h3>🔒 Manual recipes stay safe</h3>
+Reserves <strong>2 free slots per hut</strong> by default for player-taught recipes and tracks every auto-taught entry separately. Optional unused-recipe pruning and <code>/recipesense clear-auto</code> never remove recipes you taught by hand.
 </td>
 <td valign="top">
-<h3>🎛️ Modpack-Ready Filters</h3>
-Filter outputs by mod namespace, item ID whitelist or blacklist, item tag blacklist, or excluded hut IDs, plus a global switch for modded recipes (<code>allow_modded_recipes</code>).
+<h3>🎛️ Modpack-ready filters</h3>
+Control exactly what crafters can learn using mod blacklists, item whitelists or blacklists, item tag blacklists, and excluded hut IDs. Includes a single switch to allow or block modded recipes across your colony.
 </td>
 </tr>
 </table>
@@ -45,7 +45,7 @@ Choose the jar that matches **both** your Minecraft version and loader:
 | <strong>1.20.1</strong> | Forge 47.3.0+      | 17   | <code>-1.20.1-forge.jar</code>    | Available |
 
 1. Install **NeoForge 21.1.268+** (Minecraft **1.21.1**) or **Forge 47.3.0+** (Minecraft **1.20.1**) and **MineColonies 1.1.0+**.
-2. Drop the matching JAR (for example, `recipesense-1.0.0-1.21.1-neoforge.jar` or `recipesense-1.0.0-1.20.1-forge.jar`) into your `mods/` folder.
+2. Drop the matching JAR (e.g., `recipesense-1.0.0-1.21.1-neoforge.jar` or `recipesense-1.0.0-1.20.1-forge.jar`) into your `mods/` folder.
 3. Launch the game and open a world with an active colony.
 
 **Playing on a multiplayer server?** Install RecipeSense on the server. Players can also install it on the client to use **Mods → RecipeSense → Config**; saving edits on a remote server requires OP level 2 or editing `config/recipesense-common.toml` on the server.

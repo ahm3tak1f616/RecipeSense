@@ -1,4 +1,7 @@
 {
+  "fml.menu.mods.info.description.recipesense": "Koloniniz kendi üreticilerine tarif öğretsin: binalar açık taleplerden öğrenir, bina seviyelerine ve Üniversite araştırmalarına uyar ve manuel yuvaları korur. İlerlemeye saygılı MineColonies tarif otomasyonu için öğretim modlarını, yuva bütçelerini ve filtreleri özelleştirin.",
+  "neoforge.screen.mods.info.description.recipesense": "Koloniniz kendi üreticilerine tarif öğretsin: binalar açık taleplerden öğrenir, bina seviyelerine ve Üniversite araştırmalarına uyar ve manuel yuvaları korur. İlerlemeye saygılı MineColonies tarif otomasyonu için öğretim modlarını, yuva bütçelerini ve filtreleri özelleştirin.",
+  "modmenu.descriptionTranslation.recipesense": "Koloniniz kendi üreticilerine tarif öğretsin: binalar açık taleplerden öğrenir, bina seviyelerine ve Üniversite araştırmalarına uyar ve manuel yuvaları korur. İlerlemeye saygılı MineColonies tarif otomasyonu için öğretim modlarını, yuva bütçelerini ve filtreleri özelleştirin.",
   "recipesense.configuration.title": "RecipeSense Ayarları",
   "recipesense.gui.settings.general": "Genel",
   "recipesense.gui.settings.balance": "Denge",
