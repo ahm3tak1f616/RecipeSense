@@ -83,6 +83,7 @@ final class TestColonyFixtures {
         private final String colonyName;
         private final List<FakeCrafterHutView> huts = new ArrayList<>();
         private final Set<String> openRequestedItems = new LinkedHashSet<>();
+        private final List<Set<String>> openDemandGroups = new ArrayList<>();
         private final Set<String> completedResearch = new HashSet<>();
         private final Map<String, List<RecipeCandidate>> globalCandidatesByOutput = new HashMap<>();
 
@@ -117,10 +118,17 @@ final class TestColonyFixtures {
 
         void addOpenRequest(String itemId) {
             openRequestedItems.add(itemId);
+            openDemandGroups.add(Set.of(itemId));
+        }
+
+        void addOpenDemandGroup(Set<String> alternatives) {
+            openRequestedItems.addAll(alternatives);
+            openDemandGroups.add(Set.copyOf(alternatives));
         }
 
         void clearOpenRequests() {
             openRequestedItems.clear();
+            openDemandGroups.clear();
         }
 
         void completeResearch(String researchId) {
@@ -154,6 +162,11 @@ final class TestColonyFixtures {
         @Override
         public Set<String> getOpenRequestedItemIds() {
             return Collections.unmodifiableSet(new LinkedHashSet<>(openRequestedItems));
+        }
+
+        @Override
+        public List<Set<String>> getOpenDemandGroups() {
+            return List.copyOf(openDemandGroups);
         }
 
         @Override

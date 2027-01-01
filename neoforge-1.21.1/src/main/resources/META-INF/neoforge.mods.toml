@@ -7,6 +7,7 @@ issueTrackerURL = "https://github.com/ahm3tak1f616/RecipeSense/issues"
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
+displayTest = "IGNORE_SERVER_VERSION"
 logoFile = "icon.png"
 displayURL = "https://github.com/ahm3tak1f616/RecipeSense"
 authors = "${mod_authors}"
@@ -32,3 +33,8 @@ type = "required"
 versionRange = "[1.1.0,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[custom]
+[custom.mc-publish]
+modrinth = "qQaNN3gE"
+curseforge = "1927880"

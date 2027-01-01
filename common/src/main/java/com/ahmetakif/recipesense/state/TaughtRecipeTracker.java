@@ -38,6 +38,7 @@ public final class TaughtRecipeTracker {
     }
 
     private final Map<HutModuleKey, Set<UUID>> trackedByModule = new LinkedHashMap<>();
+    private final Set<ColonyKey> pausedColonies = new LinkedHashSet<>();
     private boolean dirty;
 
     public void recordTaught(HutModuleKey key, UUID recipeToken) {
@@ -107,14 +108,60 @@ public final class TaughtRecipeTracker {
         }
     }
 
+    public boolean isColonyPaused(String dimensionId, int colonyId) {
+        Objects.requireNonNull(dimensionId, "dimensionId must not be null");
+        return pausedColonies.contains(new ColonyKey(dimensionId, colonyId));
+    }
+
+    public boolean setColonyPaused(String dimensionId, int colonyId, boolean paused) {
+        Objects.requireNonNull(dimensionId, "dimensionId must not be null");
+        ColonyKey key = new ColonyKey(dimensionId, colonyId);
+        boolean changed = paused ? pausedColonies.add(key) : pausedColonies.remove(key);
+        if (changed) {
+            dirty = true;
+        }
+        return changed;
+    }
+
+    public boolean toggleColonyPaused(String dimensionId, int colonyId) {
+        Objects.requireNonNull(dimensionId, "dimensionId must not be null");
+        ColonyKey key = new ColonyKey(dimensionId, colonyId);
+        boolean nowPaused;
+        if (pausedColonies.contains(key)) {
+            pausedColonies.remove(key);
+            nowPaused = false;
+        } else {
+            pausedColonies.add(key);
+            nowPaused = true;
+        }
+        dirty = true;
+        return nowPaused;
+    }
+
+    public Set<ColonyKey> snapshotPausedColonies() {
+        return pausedColonies.isEmpty() ? Set.of() : Set.copyOf(pausedColonies);
+    }
+
+    public void restorePausedColonies(Collection<ColonyKey> paused) {
+        Objects.requireNonNull(paused, "paused must not be null");
+        pausedColonies.clear();
+        for (ColonyKey key : paused) {
+            if (key != null) {
+                pausedColonies.add(key);
+            }
+        }
+        dirty = false;
+    }
+
     public Set<ColonyKey> getTrackedColonies() {
-        if (trackedByModule.isEmpty()) {
+        if (trackedByModule.isEmpty() && pausedColonies.isEmpty()) {
             return Set.of();
         }
         Set<ColonyKey> colonies = new LinkedHashSet<>();
         for (HutModuleKey key : trackedByModule.keySet()) {
             colonies.add(new ColonyKey(key.dimensionId(), key.colonyId()));
         }
+        colonies.addAll(pausedColonies);
         return Set.copyOf(colonies);
     }
 
@@ -132,9 +179,11 @@ public final class TaughtRecipeTracker {
 
     public void clearColony(String dimensionId, int colonyId) {
         Objects.requireNonNull(dimensionId, "dimensionId must not be null");
-        if (trackedByModule.keySet().removeIf(
+        boolean removedModules = trackedByModule.keySet().removeIf(
                 key -> key.colonyId() == colonyId && key.dimensionId().equals(dimensionId)
-        )) {
+        );
+        boolean removedPaused = pausedColonies.remove(new ColonyKey(dimensionId, colonyId));
+        if (removedModules || removedPaused) {
             dirty = true;
         }
     }

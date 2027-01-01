@@ -33,12 +33,38 @@ public final class StapleResolver {
     }
 
     public List<String> resolveUntaughtStaples(CrafterHutView hut, Set<String> alreadyKnownOutputs) {
+        return resolveUntaughtStaples(hut, alreadyKnownOutputs, Map.of());
+    }
+
+    public List<String> resolveUntaughtStaples(
+            CrafterHutView hut,
+            Set<String> alreadyKnownOutputs,
+            Map<String, List<String>> customStaples
+    ) {
         Objects.requireNonNull(hut, "hut must not be null");
         Objects.requireNonNull(alreadyKnownOutputs, "alreadyKnownOutputs must not be null");
 
         String hutType = ResourceIds.normalizeHutTypeId(hut.buildingTypeId());
-        List<String> staples = staplesByHutType.get(hutType);
-        if (staples == null || staples.isEmpty()) {
+        List<String> combined = new ArrayList<>();
+        if (customStaples != null && !customStaples.isEmpty()) {
+            List<String> custom = customStaples.get(hutType);
+            if (custom != null && !custom.isEmpty()) {
+                for (String item : normalizeItems(custom)) {
+                    if (!combined.contains(item)) {
+                        combined.add(item);
+                    }
+                }
+            }
+        }
+        List<String> defaults = staplesByHutType.get(hutType);
+        if (defaults != null && !defaults.isEmpty()) {
+            for (String item : defaults) {
+                if (!combined.contains(item)) {
+                    combined.add(item);
+                }
+            }
+        }
+        if (combined.isEmpty()) {
             return List.of();
         }
 
@@ -51,7 +77,7 @@ public final class StapleResolver {
         }
 
         List<String> untaught = new ArrayList<>();
-        for (String staple : staples) {
+        for (String staple : combined) {
             if (!knownOnHut.contains(staple)) {
                 untaught.add(staple);
             }

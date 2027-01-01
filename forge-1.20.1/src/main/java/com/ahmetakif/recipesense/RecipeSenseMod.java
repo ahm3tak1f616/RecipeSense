@@ -7,6 +7,7 @@ import com.ahmetakif.recipesense.service.RecipeSenseService;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -34,6 +35,7 @@ public class RecipeSenseMod {
 
         MinecraftForge.EVENT_BUS.addListener(RecipeSenseMod::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(RecipeSenseMod::onServerStopped);
+        MinecraftForge.EVENT_BUS.addListener(RecipeSenseMod::onAddReloadListeners);
         RecipeSenseCommands.register(MinecraftForge.EVENT_BUS);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> RecipeSenseClient.init());
 
@@ -46,14 +48,18 @@ public class RecipeSenseMod {
 
     private static void onConfigLoading(ModConfigEvent.Loading event) {
         if (event.getConfig().getSpec() == RecipeSenseConfig.SPEC) {
-            SERVICE.onConfigChanged();
+            SERVICE.onConfigLoaded(event.getConfig());
         }
     }
 
     private static void onConfigReloading(ModConfigEvent.Reloading event) {
         if (event.getConfig().getSpec() == RecipeSenseConfig.SPEC) {
-            SERVICE.onConfigChanged();
+            SERVICE.onConfigLoaded(event.getConfig());
         }
+    }
+
+    private static void onAddReloadListeners(AddReloadListenerEvent event) {
+        SERVICE.onDatapackReload();
     }
 
     private static void onServerTick(TickEvent.ServerTickEvent event) {

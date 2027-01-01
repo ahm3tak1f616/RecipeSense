@@ -22,8 +22,8 @@ import java.util.Locale;
 import java.util.Map;
 
 public class RecipeSenseConfigScreen extends Screen {
-    private static final int MAX_PANEL_HEIGHT = 258;
-    private static final int ROW_STRIDE = 22;
+    private static final int MAX_PANEL_HEIGHT = 246;
+    private static final int ROW_STRIDE = 21;
     private static final String[] CATEGORIES = {"general", "balance", "crafters", "filters"};
 
     private final Screen parentScreen;
@@ -57,22 +57,28 @@ public class RecipeSenseConfigScreen extends Screen {
             toggles.put("debugLogging", RecipeSenseConfig.GENERAL.debugLogging.get());
 
             numbers.put("reservedFreeSlots", String.valueOf(RecipeSenseConfig.BALANCE.reservedFreeSlots.get()));
+            numbers.put("maxAutoRecipesPerHut", String.valueOf(RecipeSenseConfig.BALANCE.maxAutoRecipesPerHut.get()));
             toggles.put("protectManualRecipes", RecipeSenseConfig.BALANCE.protectManualRecipes.get());
             numbers.put("maxRecipesPerScan", String.valueOf(RecipeSenseConfig.BALANCE.maxRecipesPerScan.get()));
             toggles.put("respectResearch", RecipeSenseConfig.BALANCE.respectResearch.get());
             toggles.put("respectBuildingLevel", RecipeSenseConfig.BALANCE.respectBuildingLevel.get());
             toggles.put("allowModdedRecipes", RecipeSenseConfig.FILTERS.allowModdedRecipes.get());
+            toggles.put("avoidStorageUnpacking", RecipeSenseConfig.FILTERS.avoidStorageUnpacking.get());
             toggles.put("autoPruneUnused", RecipeSenseConfig.BALANCE.autoPruneUnused.get());
 
             toggles.put("teachCrafting", RecipeSenseConfig.CRAFTERS.teachCrafting.get());
             toggles.put("teachSmelting", RecipeSenseConfig.CRAFTERS.teachSmelting.get());
             toggles.put("proactiveStaples", RecipeSenseConfig.CRAFTERS.proactiveStaples.get());
+            numbers.put("minBuildingLevel", String.valueOf(RecipeSenseConfig.CRAFTERS.minBuildingLevel.get()));
+            lists.put("whitelistedHuts", String.join(", ", RecipeSenseConfig.CRAFTERS.whitelistedHuts.get()));
             lists.put("blacklistedHuts", String.join(", ", RecipeSenseConfig.CRAFTERS.blacklistedHuts.get()));
+            lists.put("customStaples", String.join(", ", RecipeSenseConfig.CRAFTERS.customStaples.get()));
 
             lists.put("itemWhitelist", String.join(", ", RecipeSenseConfig.FILTERS.itemWhitelist.get()));
             lists.put("itemBlacklist", String.join(", ", RecipeSenseConfig.FILTERS.itemBlacklist.get()));
             lists.put("modBlacklist", String.join(", ", RecipeSenseConfig.FILTERS.modBlacklist.get()));
             lists.put("tagBlacklist", String.join(", ", RecipeSenseConfig.FILTERS.tagBlacklist.get()));
+            lists.put("recipeIdBlacklist", String.join(", ", RecipeSenseConfig.FILTERS.recipeIdBlacklist.get()));
         } else {
             RecipeSenseConfigData defaults = RecipeSenseConfigData.defaults();
             toggles.put("enabled", defaults.isEnabled());
@@ -82,21 +88,27 @@ public class RecipeSenseConfigScreen extends Screen {
             toggles.put("debugLogging", defaults.isDebugLogging());
 
             numbers.put("reservedFreeSlots", String.valueOf(defaults.getReservedFreeSlots()));
+            numbers.put("maxAutoRecipesPerHut", String.valueOf(defaults.getMaxAutoRecipesPerHut()));
             toggles.put("protectManualRecipes", defaults.isProtectManualRecipes());
             numbers.put("maxRecipesPerScan", String.valueOf(defaults.getMaxRecipesPerScan()));
             toggles.put("respectResearch", defaults.isRespectResearch());
             toggles.put("respectBuildingLevel", defaults.isRespectBuildingLevel());
             toggles.put("allowModdedRecipes", defaults.isAllowModdedRecipes());
+            toggles.put("avoidStorageUnpacking", defaults.isAvoidStorageUnpacking());
             toggles.put("autoPruneUnused", defaults.isAutoPruneUnused());
 
             toggles.put("teachCrafting", defaults.isTeachCrafting());
             toggles.put("teachSmelting", defaults.isTeachSmelting());
             toggles.put("proactiveStaples", defaults.isProactiveStaples());
+            numbers.put("minBuildingLevel", String.valueOf(defaults.getMinBuildingLevel()));
+            lists.put("whitelistedHuts", "");
             lists.put("blacklistedHuts", "");
+            lists.put("customStaples", "");
             lists.put("itemWhitelist", "");
             lists.put("itemBlacklist", "");
             lists.put("modBlacklist", "");
             lists.put("tagBlacklist", "");
+            lists.put("recipeIdBlacklist", "");
         }
     }
 
@@ -167,9 +179,8 @@ public class RecipeSenseConfigScreen extends Screen {
         left = Math.max(12, (width - 384) / 2);
         contentWidth = width - left * 2;
         int panelHeight = switch (category) {
-            case 0 -> 214;
-            case 1 -> 258;
-            default -> 192;
+            case 0 -> 204;
+            default -> 246;
         };
         top = Math.max(8, (height - MAX_PANEL_HEIGHT) / 2);
         bottom = top + panelHeight;
@@ -197,24 +208,30 @@ public class RecipeSenseConfigScreen extends Screen {
             }
             case 1 -> {
                 number("reservedFreeSlots", 0);
-                toggle("protectManualRecipes", 1);
-                number("maxRecipesPerScan", 2);
-                toggle("respectResearch", 3);
-                toggle("respectBuildingLevel", 4);
-                toggle("allowModdedRecipes", 5);
+                number("maxAutoRecipesPerHut", 1);
+                toggle("protectManualRecipes", 2);
+                number("maxRecipesPerScan", 3);
+                toggle("respectResearch", 4);
+                toggle("respectBuildingLevel", 5);
                 toggle("autoPruneUnused", 6);
             }
             case 2 -> {
                 toggle("teachCrafting", 0);
                 toggle("teachSmelting", 1);
                 toggle("proactiveStaples", 2);
-                listBox("blacklistedHuts", 3);
+                number("minBuildingLevel", 3);
+                listBox("whitelistedHuts", 4);
+                listBox("blacklistedHuts", 5);
+                listBox("customStaples", 6);
             }
             case 3 -> {
-                listBox("itemWhitelist", 0);
-                listBox("itemBlacklist", 1);
-                listBox("modBlacklist", 2);
-                listBox("tagBlacklist", 3);
+                toggle("allowModdedRecipes", 0);
+                toggle("avoidStorageUnpacking", 1);
+                listBox("itemWhitelist", 2);
+                listBox("itemBlacklist", 3);
+                listBox("modBlacklist", 4);
+                listBox("tagBlacklist", 5);
+                listBox("recipeIdBlacklist", 6);
             }
         }
 
@@ -249,22 +266,28 @@ public class RecipeSenseConfigScreen extends Screen {
         toggles.put("debugLogging", RecipeSenseConfig.GENERAL.debugLogging.getDefault());
 
         numbers.put("reservedFreeSlots", String.valueOf(RecipeSenseConfig.BALANCE.reservedFreeSlots.getDefault()));
+        numbers.put("maxAutoRecipesPerHut", String.valueOf(RecipeSenseConfig.BALANCE.maxAutoRecipesPerHut.getDefault()));
         toggles.put("protectManualRecipes", RecipeSenseConfig.BALANCE.protectManualRecipes.getDefault());
         numbers.put("maxRecipesPerScan", String.valueOf(RecipeSenseConfig.BALANCE.maxRecipesPerScan.getDefault()));
         toggles.put("respectResearch", RecipeSenseConfig.BALANCE.respectResearch.getDefault());
         toggles.put("respectBuildingLevel", RecipeSenseConfig.BALANCE.respectBuildingLevel.getDefault());
         toggles.put("allowModdedRecipes", RecipeSenseConfig.FILTERS.allowModdedRecipes.getDefault());
+        toggles.put("avoidStorageUnpacking", RecipeSenseConfig.FILTERS.avoidStorageUnpacking.getDefault());
         toggles.put("autoPruneUnused", RecipeSenseConfig.BALANCE.autoPruneUnused.getDefault());
 
         toggles.put("teachCrafting", RecipeSenseConfig.CRAFTERS.teachCrafting.getDefault());
         toggles.put("teachSmelting", RecipeSenseConfig.CRAFTERS.teachSmelting.getDefault());
         toggles.put("proactiveStaples", RecipeSenseConfig.CRAFTERS.proactiveStaples.getDefault());
+        numbers.put("minBuildingLevel", String.valueOf(RecipeSenseConfig.CRAFTERS.minBuildingLevel.getDefault()));
+        lists.put("whitelistedHuts", String.join(", ", RecipeSenseConfig.CRAFTERS.whitelistedHuts.getDefault()));
         lists.put("blacklistedHuts", String.join(", ", RecipeSenseConfig.CRAFTERS.blacklistedHuts.getDefault()));
+        lists.put("customStaples", String.join(", ", RecipeSenseConfig.CRAFTERS.customStaples.getDefault()));
 
         lists.put("itemWhitelist", String.join(", ", RecipeSenseConfig.FILTERS.itemWhitelist.getDefault()));
         lists.put("itemBlacklist", String.join(", ", RecipeSenseConfig.FILTERS.itemBlacklist.getDefault()));
         lists.put("modBlacklist", String.join(", ", RecipeSenseConfig.FILTERS.modBlacklist.getDefault()));
         lists.put("tagBlacklist", String.join(", ", RecipeSenseConfig.FILTERS.tagBlacklist.getDefault()));
+        lists.put("recipeIdBlacklist", String.join(", ", RecipeSenseConfig.FILTERS.recipeIdBlacklist.getDefault()));
 
         numberBoxes.clear();
         listBoxes.clear();
@@ -279,6 +302,7 @@ public class RecipeSenseConfigScreen extends Screen {
         box.setMaxLength(16);
         box.setValue(numbers.get(key));
         box.setTooltip(Tooltip.create(tooltip(key)));
+        box.setEditable(canSave);
         numberBoxes.put(key, box);
         addRenderableWidget(box);
         box.setResponder(value -> {
@@ -292,6 +316,7 @@ public class RecipeSenseConfigScreen extends Screen {
         box.setMaxLength(1024);
         box.setValue(lists.get(key));
         box.setTooltip(Tooltip.create(tooltip(key)));
+        box.setEditable(canSave);
         listBoxes.put(key, box);
         addRenderableWidget(box);
         box.setResponder(value -> lists.put(key, value));
@@ -302,20 +327,22 @@ public class RecipeSenseConfigScreen extends Screen {
     }
 
     private void toggle(String key, int row) {
-        addRenderableWidget(Button.builder(toggleLabel(key), button -> {
+        Button button = addRenderableWidget(Button.builder(toggleLabel(key), btn -> {
             toggles.put(key, !toggles.get(key));
-            button.setMessage(toggleLabel(key));
+            btn.setMessage(toggleLabel(key));
         }).bounds(left + contentWidth - 98, rowY(row), 64, 20)
                 .tooltip(Tooltip.create(tooltip(key))).build());
+        button.active = canSave;
     }
 
     private void modeCycle(int row) {
-        addRenderableWidget(Button.builder(modeLabel(teachingMode), button -> {
+        Button button = addRenderableWidget(Button.builder(modeLabel(teachingMode), btn -> {
             TeachingMode[] values = TeachingMode.values();
             teachingMode = values[(teachingMode.ordinal() + 1) % values.length];
-            button.setMessage(modeLabel(teachingMode));
+            btn.setMessage(modeLabel(teachingMode));
         }).bounds(left + contentWidth - 114, rowY(row), 110, 20)
                 .tooltip(Tooltip.create(tooltip("teachingMode"))).build());
+        button.active = canSave;
     }
 
     private int intValue(String key) {
@@ -329,7 +356,10 @@ public class RecipeSenseConfigScreen extends Screen {
                 case "scanIntervalSeconds" -> value >= RecipeSenseConfigData.MIN_SCAN_INTERVAL_SECONDS
                         && value <= RecipeSenseConfigData.MAX_SCAN_INTERVAL_SECONDS;
                 case "reservedFreeSlots" -> value >= 0 && value <= RecipeSenseConfigData.MAX_RESERVED_FREE_SLOTS;
+                case "maxAutoRecipesPerHut" -> value >= 0 && value <= RecipeSenseConfigData.MAX_AUTO_RECIPES_PER_HUT_LIMIT;
                 case "maxRecipesPerScan" -> value >= 1 && value <= RecipeSenseConfigData.MAX_RECIPES_PER_SCAN_LIMIT;
+                case "minBuildingLevel" -> value >= RecipeSenseConfigData.MIN_BUILDING_LEVEL_LIMIT
+                        && value <= RecipeSenseConfigData.MAX_BUILDING_LEVEL_LIMIT;
                 default -> false;
             };
         } catch (NumberFormatException ignored) {
@@ -372,22 +402,28 @@ public class RecipeSenseConfigScreen extends Screen {
         RecipeSenseConfig.GENERAL.debugLogging.set(toggles.get("debugLogging"));
 
         RecipeSenseConfig.BALANCE.reservedFreeSlots.set(intValue("reservedFreeSlots"));
+        RecipeSenseConfig.BALANCE.maxAutoRecipesPerHut.set(intValue("maxAutoRecipesPerHut"));
         RecipeSenseConfig.BALANCE.protectManualRecipes.set(toggles.get("protectManualRecipes"));
         RecipeSenseConfig.BALANCE.maxRecipesPerScan.set(intValue("maxRecipesPerScan"));
         RecipeSenseConfig.BALANCE.respectResearch.set(toggles.get("respectResearch"));
         RecipeSenseConfig.BALANCE.respectBuildingLevel.set(toggles.get("respectBuildingLevel"));
         RecipeSenseConfig.FILTERS.allowModdedRecipes.set(toggles.get("allowModdedRecipes"));
+        RecipeSenseConfig.FILTERS.avoidStorageUnpacking.set(toggles.get("avoidStorageUnpacking"));
         RecipeSenseConfig.BALANCE.autoPruneUnused.set(toggles.get("autoPruneUnused"));
 
         RecipeSenseConfig.CRAFTERS.teachCrafting.set(toggles.get("teachCrafting"));
         RecipeSenseConfig.CRAFTERS.teachSmelting.set(toggles.get("teachSmelting"));
         RecipeSenseConfig.CRAFTERS.proactiveStaples.set(toggles.get("proactiveStaples"));
+        RecipeSenseConfig.CRAFTERS.minBuildingLevel.set(intValue("minBuildingLevel"));
+        RecipeSenseConfig.CRAFTERS.whitelistedHuts.set(parseList(lists.get("whitelistedHuts")));
         RecipeSenseConfig.CRAFTERS.blacklistedHuts.set(parseList(lists.get("blacklistedHuts")));
+        RecipeSenseConfig.CRAFTERS.customStaples.set(parseList(lists.get("customStaples")));
 
         RecipeSenseConfig.FILTERS.itemWhitelist.set(parseList(lists.get("itemWhitelist")));
         RecipeSenseConfig.FILTERS.itemBlacklist.set(parseList(lists.get("itemBlacklist")));
         RecipeSenseConfig.FILTERS.modBlacklist.set(parseList(lists.get("modBlacklist")));
         RecipeSenseConfig.FILTERS.tagBlacklist.set(parseList(lists.get("tagBlacklist")));
+        RecipeSenseConfig.FILTERS.recipeIdBlacklist.set(parseList(lists.get("recipeIdBlacklist")));
 
         RecipeSenseConfig.SPEC.save();
         RecipeSenseMod.getService().onConfigChanged();
@@ -409,11 +445,17 @@ public class RecipeSenseConfigScreen extends Screen {
         return switch (category) {
             case 0 -> new String[]{"enabled", "teachingMode", "scanIntervalSeconds", "notifyPlayers", "debugLogging"};
             case 1 -> new String[]{
-                    "reservedFreeSlots", "protectManualRecipes", "maxRecipesPerScan",
-                    "respectResearch", "respectBuildingLevel", "allowModdedRecipes", "autoPruneUnused"
+                    "reservedFreeSlots", "maxAutoRecipesPerHut", "protectManualRecipes", "maxRecipesPerScan",
+                    "respectResearch", "respectBuildingLevel", "autoPruneUnused"
             };
-            case 2 -> new String[]{"teachCrafting", "teachSmelting", "proactiveStaples", "blacklistedHuts"};
-            default -> new String[]{"itemWhitelist", "itemBlacklist", "modBlacklist", "tagBlacklist"};
+            case 2 -> new String[]{
+                    "teachCrafting", "teachSmelting", "proactiveStaples",
+                    "minBuildingLevel", "whitelistedHuts", "blacklistedHuts", "customStaples"
+            };
+            default -> new String[]{
+                    "allowModdedRecipes", "avoidStorageUnpacking", "itemWhitelist",
+                    "itemBlacklist", "modBlacklist", "tagBlacklist", "recipeIdBlacklist"
+            };
         };
     }
 

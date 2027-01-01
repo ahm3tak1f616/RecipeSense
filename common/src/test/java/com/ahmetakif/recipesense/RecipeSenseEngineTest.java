@@ -354,7 +354,7 @@ final class RecipeSenseEngineTest {
         RecipeSenseEngine engine = new RecipeSenseEngine(() -> config, tracker);
 
         TestColonyFixtures.FakeColonyBridge colony = new TestColonyFixtures.FakeColonyBridge(1, "Alpha");
-        TestColonyFixtures.FakeCrafterHutView sawmill = colony.addHut("10,64,20", "crafting", "minecolonies:sawmill", 3, 8);
+        TestColonyFixtures.FakeCrafterHutView sawmill = colony.addHut("10,64,20", "crafting", "minecolonies:sawmill", 4, 8);
         colony.addHut("20,64,20", "crafting", "minecolonies:baker", 3, 8);
 
         colony.addCandidate(TestColonyFixtures.craftingRecipe("minecraft:stick"));
@@ -362,6 +362,7 @@ final class RecipeSenseEngineTest {
 
         assertEquals(1, engine.scanColony(colony, false).totalTaught());
         assertEquals(1, tracker.getTrackedCountForColony("minecraft:overworld", 1));
+        assertEquals(1, sawmill.currentRecipes().size());
         tracker.consumeDirty();
 
         colony.removeHut(sawmill);

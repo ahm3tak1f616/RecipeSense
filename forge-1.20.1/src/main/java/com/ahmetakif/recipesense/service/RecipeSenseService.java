@@ -5,6 +5,7 @@ import com.ahmetakif.recipesense.api.TeachingMode;
 import com.ahmetakif.recipesense.bridge.MinecoloniesColonyBridge;
 import com.ahmetakif.recipesense.bridge.MinecoloniesRecipeIndex;
 import com.ahmetakif.recipesense.command.ClearReport;
+import com.ahmetakif.recipesense.command.InspectReport;
 import com.ahmetakif.recipesense.command.PreviewReport;
 import com.ahmetakif.recipesense.command.StatusSnapshot;
 import com.ahmetakif.recipesense.command.SyncReport;
@@ -16,10 +17,14 @@ import com.ahmetakif.recipesense.storage.RecipeSenseSavedData;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -32,6 +37,7 @@ public final class RecipeSenseService {
     private final MinecoloniesRecipeIndex recipeIndex = new MinecoloniesRecipeIndex();
 
     private volatile RecipeSenseConfigData configSnapshot = RecipeSenseConfigData.defaults();
+    private volatile ModConfig loadedConfig;
     private MinecraftServer activeServer;
     private RecipeSenseSavedData savedData;
     private RecipeSenseEngine engine;
@@ -41,20 +47,49 @@ public final class RecipeSenseService {
         return configSnapshot;
     }
 
+    public void onConfigLoaded(ModConfig config) {
+        this.loadedConfig = config;
+        configSnapshot = RecipeSenseConfig.bake();
+    }
+
     public void onConfigChanged() {
         configSnapshot = RecipeSenseConfig.bake();
     }
 
+    public void onDatapackReload() {
+        recipeIndex.invalidate();
+    }
+
     public RecipeSenseConfigData reloadConfig() {
         recipeIndex.invalidate();
+        ModConfig modConfig = this.loadedConfig;
+        if (modConfig != null && modConfig.getConfigData() instanceof com.electronwill.nightconfig.core.file.FileConfig fileConfig) {
+            try {
+                fileConfig.load();
+            } catch (RuntimeException ex) {
+                RecipeSenseMod.LOGGER.warn("Failed to reload RecipeSense config from disk; keeping previous values.", ex);
+            }
+        }
         configSnapshot = RecipeSenseConfig.bake();
         return configSnapshot;
     }
 
-    public boolean toggleEnabled() {
+    public boolean toggleColonyPaused(MinecraftServer server, IColony colony) {
+        ensureServerBound(server);
+        boolean paused = savedData.tracker().toggleColonyPaused(
+                colony.getDimension().location().toString(),
+                colony.getID()
+        );
+        savedData.syncDirtyState();
+        return paused;
+    }
+
+    public boolean toggleGlobalEnabled() {
         boolean next = !configSnapshot.isEnabled();
-        RecipeSenseConfig.GENERAL.enabled.set(next);
-        RecipeSenseConfig.GENERAL.enabled.save();
+        if (RecipeSenseConfig.SPEC.isLoaded()) {
+            RecipeSenseConfig.GENERAL.enabled.set(next);
+            RecipeSenseConfig.GENERAL.enabled.save();
+        }
         configSnapshot = RecipeSenseConfig.bake();
         return next;
     }
@@ -152,6 +187,26 @@ public final class RecipeSenseService {
         return engine.previewColony(bridgeFor(server, colony), hutFilter);
     }
 
+    public InspectReport inspectItem(MinecraftServer server, IColony colony, String itemId) {
+        ensureServerBound(server);
+        return engine.inspectItem(bridgeFor(server, colony), itemId);
+    }
+
+    public SyncReport simulateDemand(
+            MinecraftServer server,
+            IColony colony,
+            List<Set<String>> demandGroups,
+            String hutFilter
+    ) {
+        ensureServerBound(server);
+        SyncReport report = engine.simulateDemand(bridgeFor(server, colony), demandGroups, hutFilter);
+        savedData.syncDirtyState();
+        if (configSnapshot.isNotifyPlayers() && report.totalTaught() > 0) {
+            notifyColonyMembers(colony, report);
+        }
+        return report;
+    }
+
     public ClearReport clearAuto(MinecraftServer server, IColony colony, String hutFilter) {
         ensureServerBound(server);
         ClearReport report = engine.clearAutoRecipes(bridgeFor(server, colony), hutFilter);
@@ -217,14 +272,36 @@ public final class RecipeSenseService {
         }
         SyncReport.TaughtEntry first = report.taught().get(0);
         String colonyName = report.colonyName();
+        Component itemLabel = formatItemName(first.outputItemId());
+        Component hutLabel = formatHutName(first.hutDisplayName());
         Component message = report.totalTaught() == 1
-                ? Component.translatable("recipesense.notify.taught.single", first.outputItemId(), first.hutDisplayName(), colonyName)
-                : Component.translatable("recipesense.notify.taught.multiple", report.totalTaught(), colonyName, first.outputItemId(), first.hutDisplayName());
+                ? Component.translatable("recipesense.notify.taught.single", itemLabel, hutLabel, colonyName)
+                : Component.translatable("recipesense.notify.taught.multiple", report.totalTaught(), colonyName, itemLabel, hutLabel);
 
         for (Player player : recipients) {
             if (player instanceof ServerPlayer serverPlayer) {
                 serverPlayer.sendSystemMessage(message);
             }
         }
+    }
+
+    private static Component formatItemName(String itemId) {
+        ResourceLocation id = ResourceLocation.tryParse(itemId);
+        if (id != null && ForgeRegistries.ITEMS.containsKey(id)) {
+            Item item = ForgeRegistries.ITEMS.getValue(id);
+            if (item != null) {
+                return item.getDescription();
+            }
+        }
+        return Component.literal(itemId);
+    }
+
+    private static Component formatHutName(String displayName) {
+        if (displayName != null && (displayName.startsWith("com.minecolonies.")
+                || displayName.startsWith("block.")
+                || displayName.startsWith("building."))) {
+            return Component.translatable(displayName);
+        }
+        return Component.literal(displayName == null ? "" : displayName);
     }
 }

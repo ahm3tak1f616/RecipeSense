@@ -1,8 +1,10 @@
 package com.ahmetakif.recipesense.bridge;
 
+import com.ahmetakif.recipesense.api.ProgressionGate;
 import com.ahmetakif.recipesense.api.RecipeCandidate;
 import com.ahmetakif.recipesense.api.RecipeKind;
 import com.ahmetakif.recipesense.api.ResourceIds;
+import com.ahmetakif.recipesense.engine.RecipeRanking;
 import com.minecolonies.api.colony.buildings.modules.ICraftingBuildingModule;
 import com.minecolonies.api.crafting.GenericRecipe;
 import com.minecolonies.api.crafting.IGenericRecipe;
@@ -88,7 +90,8 @@ public final class MinecoloniesRecipeIndex {
             return List.of();
         }
 
-        ProgressionGate gate = resolveCustomProgressionGate(module, normalizedOutput);
+        List<ProgressionGate> gates = resolveCustomProgressionGates(module, normalizedOutput);
+        ProgressionGate primaryGate = gates.isEmpty() ? ProgressionGate.UNRESTRICTED : gates.get(0);
         OptionalPredicate<ItemStack> validator = module.getIngredientValidator();
         List<PreparedCandidate> results = new ArrayList<>();
 
@@ -126,17 +129,18 @@ public final class MinecoloniesRecipeIndex {
                         primaryOutput.getCount(),
                         entry.kind(),
                         entry.outputTags(),
-                        gate.minBuildingLevel(),
-                        gate.maxBuildingLevel(),
-                        gate.requiredResearchIds(),
-                        gate.excludedResearchIds()
+                        primaryGate.minBuildingLevel(),
+                        primaryGate.maxBuildingLevel(),
+                        primaryGate.requiredResearchIds(),
+                        primaryGate.excludedResearchIds(),
+                        gates.isEmpty() ? List.of(ProgressionGate.UNRESTRICTED) : gates
                 );
                 results.add(new PreparedCandidate(candidate, filtered, storage));
             } catch (RuntimeException ignored) {
             }
         }
 
-        return List.copyOf(results);
+        return RecipeRanking.rankCandidates(results, PreparedCandidate::candidate);
     }
 
     private void ensureIndexed(ServerLevel level) {
@@ -230,6 +234,12 @@ public final class MinecoloniesRecipeIndex {
         return false;
     }
 
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> PREFERRED_INGREDIENTS =
+            net.minecraft.tags.TagKey.create(
+                    net.minecraft.core.registries.Registries.ITEM,
+                    new ResourceLocation("recipesense", "preferred_ingredients")
+            );
+
     private static List<ItemStorage> selectConcreteInputs(
             IGenericRecipe generic,
             OptionalPredicate<ItemStack> validator
@@ -244,13 +254,27 @@ public final class MinecoloniesRecipeIndex {
                 continue;
             }
             ItemStack chosen = ItemStack.EMPTY;
+            ItemStack vanilla = ItemStack.EMPTY;
+            ItemStack fallback = ItemStack.EMPTY;
             for (ItemStack candidate : alternatives) {
                 if (candidate != null
                         && !candidate.isEmpty()
                         && (validator == null || !Optional.of(Boolean.FALSE).equals(validator.test(candidate)))) {
-                    chosen = candidate;
-                    break;
+                    if (fallback.isEmpty()) {
+                        fallback = candidate;
+                    }
+                    if (candidate.is(PREFERRED_INGREDIENTS)) {
+                        chosen = candidate;
+                        break;
+                    }
+                    ResourceLocation key = ForgeRegistries.ITEMS.getKey(candidate.getItem());
+                    if (vanilla.isEmpty() && key != null && "minecraft".equals(key.getNamespace())) {
+                        vanilla = candidate;
+                    }
                 }
+            }
+            if (chosen.isEmpty()) {
+                chosen = !vanilla.isEmpty() ? vanilla : fallback;
             }
             if (chosen.isEmpty()) {
                 return null;
@@ -260,22 +284,17 @@ public final class MinecoloniesRecipeIndex {
         return selected.isEmpty() ? null : selected;
     }
 
-    private static ProgressionGate resolveCustomProgressionGate(ICraftingBuildingModule module, String outputItemId) {
+    private static List<ProgressionGate> resolveCustomProgressionGates(ICraftingBuildingModule module, String outputItemId) {
         String customKey = module.getCustomRecipeKey();
         if (customKey == null || customKey.isBlank()) {
-            return ProgressionGate.UNRESTRICTED;
+            return List.of();
         }
         Set<CustomRecipe> customRecipes = CustomRecipeManager.getInstance().getRecipes(customKey);
         if (customRecipes == null || customRecipes.isEmpty()) {
-            return ProgressionGate.UNRESTRICTED;
+            return List.of();
         }
 
-        int minLevel = 0;
-        int maxLevel = Integer.MAX_VALUE;
-        Set<String> required = new HashSet<>();
-        Set<String> excluded = new HashSet<>();
-        boolean matched = false;
-
+        List<ProgressionGate> gates = new ArrayList<>();
         for (CustomRecipe custom : customRecipes) {
             if (custom == null) {
                 continue;
@@ -288,9 +307,9 @@ public final class MinecoloniesRecipeIndex {
             if (customOutKey == null || !outputItemId.equals(customOutKey.toString())) {
                 continue;
             }
-            matched = true;
-            minLevel = Math.max(minLevel, custom.getMinBuildingLevel());
-            maxLevel = Math.min(maxLevel, custom.getMaxBuildingLevel());
+            int minLevel = Math.max(0, custom.getMinBuildingLevel());
+            int maxLevel = Math.max(minLevel, custom.getMaxBuildingLevel());
+            Set<String> required = new HashSet<>();
             Set<ResourceLocation> reqIds = custom.getRequiredResearchIds();
             if (reqIds != null) {
                 for (ResourceLocation id : reqIds) {
@@ -299,6 +318,7 @@ public final class MinecoloniesRecipeIndex {
                     }
                 }
             }
+            Set<String> excluded = new HashSet<>();
             Set<ResourceLocation> excIds = custom.getExcludedResearchIds();
             if (excIds != null) {
                 for (ResourceLocation id : excIds) {
@@ -307,23 +327,8 @@ public final class MinecoloniesRecipeIndex {
                     }
                 }
             }
+            gates.add(new ProgressionGate(minLevel, maxLevel, required, excluded));
         }
-
-        if (!matched) {
-            return ProgressionGate.UNRESTRICTED;
-        }
-        if (maxLevel < minLevel) {
-            maxLevel = minLevel;
-        }
-        return new ProgressionGate(minLevel, maxLevel, Set.copyOf(required), Set.copyOf(excluded));
-    }
-
-    private record ProgressionGate(
-            int minBuildingLevel,
-            int maxBuildingLevel,
-            Set<String> requiredResearchIds,
-            Set<String> excludedResearchIds
-    ) {
-        private static final ProgressionGate UNRESTRICTED = new ProgressionGate(0, Integer.MAX_VALUE, Set.of(), Set.of());
+        return List.copyOf(gates);
     }
 }

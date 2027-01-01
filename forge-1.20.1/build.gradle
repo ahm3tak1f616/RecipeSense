@@ -43,6 +43,11 @@ minecraft {
             property 'forge.enabledGameTestNamespaces', mod_id
             args '--nogui'
         }
+
+        gameTestServer {
+            workingDirectory project.file('run/forgeGameTestServer')
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
     }
 }
 
@@ -94,6 +99,11 @@ tasks.named('processResources', ProcessResources).configure {
 
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
         expand replaceProperties + [project: project]
+    }
+    eachFile { details ->
+        details.path = details.path
+                .replace('tags/item/', 'tags/items/')
+                .replace('/structure/', '/structures/')
     }
 }
 

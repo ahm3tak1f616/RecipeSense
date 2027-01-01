@@ -93,23 +93,32 @@ public final class MinecoloniesColonyBridge implements ColonyBridge {
 
     @Override
     public Set<String> getOpenRequestedItemIds() {
+        Set<String> items = new LinkedHashSet<>();
+        for (Set<String> group : getOpenDemandGroups()) {
+            items.addAll(group);
+        }
+        return Set.copyOf(items);
+    }
+
+    @Override
+    public List<Set<String>> getOpenDemandGroups() {
         IRequestManager requestManager = colony.getRequestManager();
         if (requestManager == null) {
-            return Set.of();
+            return List.of();
         }
 
-        Set<String> items = new LinkedHashSet<>();
+        Set<Set<String>> groups = new LinkedHashSet<>();
         try {
             var playerResolver = requestManager.getPlayerResolver();
             if (playerResolver != null) {
-                collectTokens(requestManager, playerResolver.getAllAssignedRequests(), items);
+                collectTokens(requestManager, playerResolver.getAllAssignedRequests(), groups);
             }
         } catch (RuntimeException ignored) {
         }
         try {
             var retryingResolver = requestManager.getRetryingRequestResolver();
             if (retryingResolver != null) {
-                collectTokens(requestManager, retryingResolver.getAllAssignedRequests(), items);
+                collectTokens(requestManager, retryingResolver.getAllAssignedRequests(), groups);
             }
         } catch (RuntimeException ignored) {
         }
@@ -119,13 +128,13 @@ public final class MinecoloniesColonyBridge implements ColonyBridge {
                 var store = standard.getRequestIdentitiesDataStore();
                 if (store != null && store.getIdentities() != null) {
                     for (IRequest<?> request : store.getIdentities().values()) {
-                        extractRequestItems(request, items);
+                        extractRequestGroups(request, groups);
                     }
                 }
             } catch (RuntimeException ignored) {
             }
         }
-        return Set.copyOf(items);
+        return List.copyOf(groups);
     }
 
     @Override
@@ -134,6 +143,16 @@ public final class MinecoloniesColonyBridge implements ColonyBridge {
             return mcHut.prepareCandidates(outputItemId);
         }
         return List.of();
+    }
+
+    private static final TagKey<Item> WHITELISTED_OUTPUTS = TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath("recipesense", "whitelisted_outputs")
+    );
+
+    @Override
+    public boolean hasDatapackOutputWhitelist() {
+        return BuiltInRegistries.ITEM.getTagOrEmpty(WHITELISTED_OUTPUTS).iterator().hasNext();
     }
 
     @Override
@@ -157,7 +176,7 @@ public final class MinecoloniesColonyBridge implements ColonyBridge {
     private static void collectTokens(
             IRequestManager requestManager,
             Collection<IToken<?>> tokens,
-            Set<String> outItems
+            Set<Set<String>> outGroups
     ) {
         if (tokens == null || tokens.isEmpty()) {
             return;
@@ -168,13 +187,13 @@ public final class MinecoloniesColonyBridge implements ColonyBridge {
             }
             try {
                 IRequest<?> request = requestManager.getRequestForToken(token);
-                extractRequestItems(request, outItems);
+                extractRequestGroups(request, outGroups);
             } catch (RuntimeException ignored) {
             }
         }
     }
 
-    private static void extractRequestItems(IRequest<?> request, Set<String> outItems) {
+    private static void extractRequestGroups(IRequest<?> request, Set<Set<String>> outGroups) {
         if (request == null || !isOpenState(request.getState())) {
             return;
         }
@@ -182,9 +201,13 @@ public final class MinecoloniesColonyBridge implements ColonyBridge {
             Optional<IConcreteDeliverable> concrete = request.getRequestOfType(IConcreteDeliverable.class);
             if (concrete.isPresent()) {
                 List<ItemStack> requested = concrete.get().getRequestedItems();
-                if (requested != null) {
+                if (requested != null && !requested.isEmpty()) {
+                    Set<String> group = new LinkedHashSet<>();
                     for (ItemStack stack : requested) {
-                        addStackItem(stack, outItems);
+                        addStackItem(stack, group);
+                    }
+                    if (!group.isEmpty()) {
+                        outGroups.add(Set.copyOf(group));
                     }
                 }
                 return;
@@ -194,8 +217,12 @@ public final class MinecoloniesColonyBridge implements ColonyBridge {
             if (tagRequest.isPresent()) {
                 TagKey<Item> tag = tagRequest.get().getTag();
                 if (tag != null) {
+                    Set<String> group = new LinkedHashSet<>();
                     for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
-                        outItems.add(BuiltInRegistries.ITEM.getKey(holder.value()).toString());
+                        group.add(BuiltInRegistries.ITEM.getKey(holder.value()).toString());
+                    }
+                    if (!group.isEmpty()) {
+                        outGroups.add(Set.copyOf(group));
                     }
                 }
                 return;
@@ -203,15 +230,23 @@ public final class MinecoloniesColonyBridge implements ColonyBridge {
 
             Optional<AbstractCrafting> crafting = request.getRequestOfType(AbstractCrafting.class);
             if (crafting.isPresent()) {
-                addStackItem(crafting.get().getStack(), outItems);
+                Set<String> group = new LinkedHashSet<>();
+                addStackItem(crafting.get().getStack(), group);
+                if (!group.isEmpty()) {
+                    outGroups.add(Set.copyOf(group));
+                }
                 return;
             }
 
             if (request.getRequest() instanceof IDeliverable) {
                 List<ItemStack> displayStacks = request.getDisplayStacks();
-                if (displayStacks != null) {
+                if (displayStacks != null && !displayStacks.isEmpty()) {
+                    Set<String> group = new LinkedHashSet<>();
                     for (ItemStack stack : displayStacks) {
-                        addStackItem(stack, outItems);
+                        addStackItem(stack, group);
+                    }
+                    if (!group.isEmpty()) {
+                        outGroups.add(Set.copyOf(group));
                     }
                 }
             }

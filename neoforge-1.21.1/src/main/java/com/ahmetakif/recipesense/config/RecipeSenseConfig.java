@@ -29,6 +29,7 @@ public final class RecipeSenseConfig {
                 .notifyPlayers(GENERAL.notifyPlayers.get())
                 .debugLogging(GENERAL.debugLogging.get())
                 .reservedFreeSlots(BALANCE.reservedFreeSlots.get())
+                .maxAutoRecipesPerHut(BALANCE.maxAutoRecipesPerHut.get())
                 .protectManualRecipes(BALANCE.protectManualRecipes.get())
                 .maxRecipesPerScan(BALANCE.maxRecipesPerScan.get())
                 .respectBuildingLevel(BALANCE.respectBuildingLevel.get())
@@ -37,12 +38,17 @@ public final class RecipeSenseConfig {
                 .teachCrafting(CRAFTERS.teachCrafting.get())
                 .teachSmelting(CRAFTERS.teachSmelting.get())
                 .proactiveStaples(CRAFTERS.proactiveStaples.get())
+                .minBuildingLevel(CRAFTERS.minBuildingLevel.get())
+                .whitelistedHuts(List.copyOf(CRAFTERS.whitelistedHuts.get()))
                 .blacklistedHuts(List.copyOf(CRAFTERS.blacklistedHuts.get()))
+                .customStaplesEntries(List.copyOf(CRAFTERS.customStaples.get()))
                 .allowModdedRecipes(FILTERS.allowModdedRecipes.get())
+                .avoidStorageUnpacking(FILTERS.avoidStorageUnpacking.get())
                 .itemWhitelist(List.copyOf(FILTERS.itemWhitelist.get()))
                 .itemBlacklist(List.copyOf(FILTERS.itemBlacklist.get()))
                 .modBlacklist(List.copyOf(FILTERS.modBlacklist.get()))
                 .tagBlacklist(List.copyOf(FILTERS.tagBlacklist.get()))
+                .recipeIdBlacklist(List.copyOf(FILTERS.recipeIdBlacklist.get()))
                 .build();
     }
 
@@ -91,6 +97,7 @@ public final class RecipeSenseConfig {
 
     public static final class Balance {
         public final ModConfigSpec.IntValue reservedFreeSlots;
+        public final ModConfigSpec.IntValue maxAutoRecipesPerHut;
         public final ModConfigSpec.BooleanValue protectManualRecipes;
         public final ModConfigSpec.IntValue maxRecipesPerScan;
         public final ModConfigSpec.BooleanValue respectBuildingLevel;
@@ -107,6 +114,15 @@ public final class RecipeSenseConfig {
                             RecipeSenseConfigData.DEFAULT_RESERVED_FREE_SLOTS,
                             0,
                             RecipeSenseConfigData.MAX_RESERVED_FREE_SLOTS
+                    );
+
+            maxAutoRecipesPerHut = builder
+                    .comment("Maximum number of RecipeSense-taught recipes per hut module (0 = unlimited).")
+                    .defineInRange(
+                            "max_auto_recipes_per_hut",
+                            RecipeSenseConfigData.DEFAULT_MAX_AUTO_RECIPES_PER_HUT,
+                            0,
+                            RecipeSenseConfigData.MAX_AUTO_RECIPES_PER_HUT_LIMIT
                     );
 
             protectManualRecipes = builder
@@ -142,7 +158,10 @@ public final class RecipeSenseConfig {
         public final ModConfigSpec.BooleanValue teachCrafting;
         public final ModConfigSpec.BooleanValue teachSmelting;
         public final ModConfigSpec.BooleanValue proactiveStaples;
+        public final ModConfigSpec.IntValue minBuildingLevel;
+        public final ModConfigSpec.ConfigValue<List<? extends String>> whitelistedHuts;
         public final ModConfigSpec.ConfigValue<List<? extends String>> blacklistedHuts;
+        public final ModConfigSpec.ConfigValue<List<? extends String>> customStaples;
 
         private Crafters(ModConfigSpec.Builder builder) {
             builder.comment("Crafter module types and building exclusions").push("crafters");
@@ -159,9 +178,26 @@ public final class RecipeSenseConfig {
                     .comment("Teach baseline hut staples in PROACTIVE mode.")
                     .define("proactive_staples", RecipeSenseConfigData.DEFAULT_PROACTIVE_STAPLES);
 
+            minBuildingLevel = builder
+                    .comment("Minimum building level before RecipeSense teaches recipes to a hut (1-5).")
+                    .defineInRange(
+                            "min_building_level",
+                            RecipeSenseConfigData.DEFAULT_MIN_BUILDING_LEVEL,
+                            RecipeSenseConfigData.MIN_BUILDING_LEVEL_LIMIT,
+                            RecipeSenseConfigData.MAX_BUILDING_LEVEL_LIMIT
+                    );
+
+            whitelistedHuts = builder
+                    .comment("If non-empty, only these MineColonies building IDs are managed (e.g., [\"minecolonies:sawmill\"]).")
+                    .defineListAllowEmpty("whitelisted_huts", List.of(), () -> "", RecipeSenseConfig::isNonBlankString);
+
             blacklistedHuts = builder
                     .comment("MineColonies building IDs excluded from automatic teaching (e.g., [\"minecolonies:blacksmith\"]).")
                     .defineListAllowEmpty("blacklisted_huts", List.of(), () -> "", RecipeSenseConfig::isNonBlankString);
+
+            customStaples = builder
+                    .comment("Custom proactive staples per hut as \"hut_id=item1,item2\" entries (e.g., [\"minecolonies:sawmill=minecraft:oak_fence\"]).")
+                    .defineListAllowEmpty("custom_staples", List.of(), () -> "", RecipeSenseConfig::isNonBlankString);
 
             builder.pop();
         }
@@ -169,10 +205,12 @@ public final class RecipeSenseConfig {
 
     public static final class Filters {
         public final ModConfigSpec.BooleanValue allowModdedRecipes;
+        public final ModConfigSpec.BooleanValue avoidStorageUnpacking;
         public final ModConfigSpec.ConfigValue<List<? extends String>> itemWhitelist;
         public final ModConfigSpec.ConfigValue<List<? extends String>> itemBlacklist;
         public final ModConfigSpec.ConfigValue<List<? extends String>> modBlacklist;
         public final ModConfigSpec.ConfigValue<List<? extends String>> tagBlacklist;
+        public final ModConfigSpec.ConfigValue<List<? extends String>> recipeIdBlacklist;
 
         private Filters(ModConfigSpec.Builder builder) {
             builder.comment("Item, mod, and tag filters").push("filters");
@@ -180,6 +218,10 @@ public final class RecipeSenseConfig {
             allowModdedRecipes = builder
                     .comment("Allow teaching recipes from mods other than Minecraft and MineColonies.")
                     .define("allow_modded_recipes", RecipeSenseConfigData.DEFAULT_ALLOW_MODDED_RECIPES);
+
+            avoidStorageUnpacking = builder
+                    .comment("Skip reversible storage-block and nugget unpacking crafting recipes (e.g., iron_block -> 9 iron_ingot).")
+                    .define("avoid_storage_unpacking", RecipeSenseConfigData.DEFAULT_AVOID_STORAGE_UNPACKING);
 
             itemWhitelist = builder
                     .comment("If non-empty, only output item IDs in this list can be taught.")
@@ -196,6 +238,10 @@ public final class RecipeSenseConfig {
             tagBlacklist = builder
                     .comment("Output item tags excluded from teaching (e.g., [\"#c:ingots/brass\"]).")
                     .defineListAllowEmpty("tag_blacklist", List.of(), () -> "", RecipeSenseConfig::isNonBlankString);
+
+            recipeIdBlacklist = builder
+                    .comment("Specific recipe IDs excluded from teaching without blocking the output item.")
+                    .defineListAllowEmpty("recipe_id_blacklist", List.of(), () -> "", RecipeSenseConfig::isNonBlankString);
 
             builder.pop();
         }

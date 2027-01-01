@@ -1,6 +1,7 @@
 package com.ahmetakif.recipesense.command;
 
 import com.ahmetakif.recipesense.RecipeSenseMod;
+import com.ahmetakif.recipesense.api.SkipReason;
 import com.ahmetakif.recipesense.bridge.ColonyPermissions;
 import com.ahmetakif.recipesense.bridge.MinecoloniesRecipeIndex;
 import com.ahmetakif.recipesense.config.RecipeSenseConfigData;
@@ -17,15 +18,26 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.tags.ITagManager;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 public final class RecipeSenseCommands {
     private static final int MAX_LISTED_ENTRIES = 8;
@@ -75,23 +87,41 @@ public final class RecipeSenseCommands {
                         .then(Commands.literal("status").executes(RecipeSenseCommands::executeStatus))
                         .then(Commands.literal("sync")
                                 .executes(ctx -> executeSync(ctx, null))
-                                .then(Commands.argument("target", StringArgumentType.word())
+                                .then(Commands.argument("target", StringArgumentType.greedyString())
                                         .suggests(HUT_SUGGESTIONS)
                                         .executes(ctx -> executeSync(ctx, StringArgumentType.getString(ctx, "target")))))
                         .then(Commands.literal("preview")
                                 .executes(ctx -> executePreview(ctx, null))
-                                .then(Commands.argument("target", StringArgumentType.word())
+                                .then(Commands.argument("target", StringArgumentType.greedyString())
                                         .suggests(HUT_SUGGESTIONS)
                                         .executes(ctx -> executePreview(ctx, StringArgumentType.getString(ctx, "target")))))
-                        .then(Commands.literal("toggle").executes(RecipeSenseCommands::executeToggle))
+                        .then(Commands.literal("toggle")
+                                .executes(RecipeSenseCommands::executeToggleColony)
+                                .then(Commands.literal("global")
+                                        .requires(source -> source.hasPermission(2))
+                                        .executes(RecipeSenseCommands::executeToggleGlobal)))
                         .then(Commands.literal("clear-auto")
                                 .executes(ctx -> executeClearAuto(ctx, null))
-                                .then(Commands.argument("target", StringArgumentType.word())
+                                .then(Commands.argument("target", StringArgumentType.greedyString())
                                         .suggests(HUT_SUGGESTIONS)
                                         .executes(ctx -> executeClearAuto(ctx, StringArgumentType.getString(ctx, "target")))))
                         .then(Commands.literal("reload")
                                 .requires(source -> source.hasPermission(2))
                                 .executes(RecipeSenseCommands::executeReload))
+                        .then(Commands.literal("inspect")
+                                .then(Commands.argument("item", StringArgumentType.greedyString())
+                                        .executes(ctx -> executeInspect(ctx, StringArgumentType.getString(ctx, "item")))))
+                        .then(Commands.literal("simulate")
+                                .requires(source -> source.hasPermission(2))
+                                .then(Commands.argument("target", StringArgumentType.string())
+                                        .executes(ctx -> executeSimulate(ctx, StringArgumentType.getString(ctx, "target"), null))
+                                        .then(Commands.argument("hut", StringArgumentType.greedyString())
+                                                .suggests(HUT_SUGGESTIONS)
+                                                .executes(ctx -> executeSimulate(
+                                                        ctx,
+                                                        StringArgumentType.getString(ctx, "target"),
+                                                        StringArgumentType.getString(ctx, "hut")
+                                                )))))
         );
     }
 
@@ -106,15 +136,18 @@ public final class RecipeSenseCommands {
         }
 
         StatusSnapshot status = RecipeSenseMod.getService().getStatus(source.getServer(), colony);
-        Component stateLabel = Component.translatable(
-                status.enabled() ? "recipesense.command.state.enabled" : "recipesense.command.state.disabled"
-        );
+        String stateKey = !status.enabled()
+                ? "recipesense.command.state.disabled"
+                : status.colonyPaused()
+                ? "recipesense.command.state.paused"
+                : "recipesense.command.state.enabled";
+        Component stateLabel = Component.translatable(stateKey);
         source.sendSuccess(() -> Component.translatable(
                 "recipesense.command.status.header",
                 status.colonyName(),
                 stateLabel,
                 status.teachingMode().name()
-        ).withStyle(status.enabled() ? ChatFormatting.GREEN : ChatFormatting.YELLOW), false);
+        ).withStyle(status.isEffectivelyEnabled() ? ChatFormatting.GREEN : ChatFormatting.YELLOW), false);
         source.sendSuccess(() -> Component.translatable(
                 "recipesense.command.status.recipes",
                 status.autoTrackedRecipes(),
@@ -142,7 +175,11 @@ public final class RecipeSenseCommands {
 
         SyncReport report = RecipeSenseMod.getService().syncColony(source.getServer(), colony, hutFilter);
         if (!report.enabled()) {
-            source.sendSuccess(() -> Component.translatable("recipesense.command.disabled_notice")
+            boolean globalDisabled = !RecipeSenseMod.getService().getConfig().isEnabled();
+            String noticeKey = globalDisabled
+                    ? "recipesense.command.disabled_notice"
+                    : "recipesense.command.paused_notice";
+            source.sendSuccess(() -> Component.translatable(noticeKey)
                     .withStyle(ChatFormatting.YELLOW), false);
             return 1;
         }
@@ -152,6 +189,10 @@ public final class RecipeSenseCommands {
                 report.totalTaught(),
                 report.totalSkipped()
         ).withStyle(report.totalTaught() > 0 ? ChatFormatting.GREEN : ChatFormatting.YELLOW), false);
+
+        if (report.totalTaught() == 0 && !report.skippedCounts().isEmpty()) {
+            sendSkipReasons(source, report.skippedCounts());
+        }
 
         List<SyncReport.TaughtEntry> taught = report.taught();
         int limit = Math.min(taught.size(), MAX_LISTED_ENTRIES);
@@ -183,7 +224,11 @@ public final class RecipeSenseCommands {
 
         PreviewReport report = RecipeSenseMod.getService().previewColony(source.getServer(), colony, hutFilter);
         if (!report.enabled()) {
-            source.sendSuccess(() -> Component.translatable("recipesense.command.disabled_notice")
+            boolean globalDisabled = !RecipeSenseMod.getService().getConfig().isEnabled();
+            String noticeKey = globalDisabled
+                    ? "recipesense.command.disabled_notice"
+                    : "recipesense.command.paused_notice";
+            source.sendSuccess(() -> Component.translatable(noticeKey)
                     .withStyle(ChatFormatting.YELLOW), false);
             return 1;
         }
@@ -193,6 +238,9 @@ public final class RecipeSenseCommands {
                     report.colonyName(),
                     report.totalSkipped()
             ).withStyle(ChatFormatting.YELLOW), false);
+            if (!report.skippedCounts().isEmpty()) {
+                sendSkipReasons(source, report.skippedCounts());
+            }
             return 1;
         }
 
@@ -202,6 +250,9 @@ public final class RecipeSenseCommands {
                 report.totalPlanned(),
                 report.totalSkipped()
         ).withStyle(ChatFormatting.AQUA), false);
+        if (!report.skippedCounts().isEmpty()) {
+            sendSkipReasons(source, report.skippedCounts());
+        }
 
         List<PreviewReport.PlannedEntry> planned = report.planned();
         int limit = Math.min(planned.size(), MAX_LISTED_ENTRIES);
@@ -221,20 +272,50 @@ public final class RecipeSenseCommands {
         return 1;
     }
 
-    private static int executeToggle(CommandContext<CommandSourceStack> context) {
+    private static int executeToggleColony(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
-        if (!source.hasPermission(2)) {
-            IColony colony = resolveTargetColony(source);
-            if (colony == null || !checkManagePermission(source, colony)) {
-                return 0;
-            }
+        IColony colony = resolveTargetColony(source);
+        if (colony == null) {
+            return 0;
+        }
+        if (!checkManagePermission(source, colony)) {
+            return 0;
         }
 
-        boolean next = RecipeSenseMod.getService().toggleEnabled();
+        boolean paused = RecipeSenseMod.getService().toggleColonyPaused(source.getServer(), colony);
+        String colonyName = colony.getName() != null && !colony.getName().isBlank()
+                ? colony.getName()
+                : "Colony #" + colony.getID();
+        source.sendSuccess(() -> Component.translatable(
+                paused ? "recipesense.command.toggle.colony_paused" : "recipesense.command.toggle.colony_enabled",
+                colonyName
+        ).withStyle(paused ? ChatFormatting.YELLOW : ChatFormatting.GREEN), true);
+        return 1;
+    }
+
+    private static int executeToggleGlobal(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        boolean next = RecipeSenseMod.getService().toggleGlobalEnabled();
         source.sendSuccess(() -> Component.translatable(
                 next ? "recipesense.command.toggle.enabled" : "recipesense.command.toggle.disabled"
         ).withStyle(next ? ChatFormatting.GREEN : ChatFormatting.YELLOW), true);
         return 1;
+    }
+
+    private static void sendSkipReasons(CommandSourceStack source, Map<SkipReason, Integer> skippedCounts) {
+        String summary = skippedCounts.entrySet().stream()
+                .filter(entry -> entry.getValue() != null && entry.getValue() > 0)
+                .sorted(Map.Entry.<SkipReason, Integer>comparingByValue(Comparator.reverseOrder())
+                        .thenComparing(entry -> entry.getKey().name()))
+                .limit(4)
+                .map(entry -> Component.translatable(
+                        "recipesense.skip." + entry.getKey().name().toLowerCase(Locale.ROOT)
+                ).getString() + " (" + entry.getValue() + ")")
+                .collect(Collectors.joining(", "));
+        if (!summary.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("recipesense.command.skip_reasons", summary)
+                    .withStyle(ChatFormatting.DARK_GRAY), false);
+        }
     }
 
     private static int executeClearAuto(CommandContext<CommandSourceStack> context, String hutFilter) {
@@ -255,6 +336,92 @@ public final class RecipeSenseCommands {
                 report.colonyName(),
                 report.preservedManualRecipes()
         ).withStyle(report.removedRecipes() > 0 ? ChatFormatting.GREEN : ChatFormatting.YELLOW), false);
+        return 1;
+    }
+
+    private static int executeInspect(CommandContext<CommandSourceStack> context, String rawItem) {
+        CommandSourceStack source = context.getSource();
+        IColony colony = resolveTargetColony(source);
+        if (colony == null || !checkMemberPermission(source, colony)) {
+            return 0;
+        }
+        InspectReport report = RecipeSenseMod.getService().inspectItem(source.getServer(), colony, rawItem);
+        source.sendSuccess(() -> Component.translatable(
+                "recipesense.command.inspect.header",
+                report.targetItemId(),
+                report.colonyName()
+        ).withStyle(ChatFormatting.AQUA), false);
+        if (report.alreadyKnownInColony()) {
+            String huts = String.join(", ", report.knownOnHuts());
+            source.sendSuccess(() -> Component.translatable("recipesense.command.inspect.known", huts)
+                    .withStyle(ChatFormatting.GREEN), false);
+        }
+        int limit = Math.min(report.hutDiagnoses().size(), MAX_LISTED_ENTRIES);
+        for (int i = 0; i < limit; i++) {
+            InspectReport.HutDiagnosis diag = report.hutDiagnoses().get(i);
+            if (diag.eligible()) {
+                source.sendSuccess(() -> Component.translatable(
+                        "recipesense.command.inspect.eligible",
+                        diag.hutDisplayName(),
+                        diag.buildingLevel(),
+                        diag.availableSlots(),
+                        diag.chosenRecipeId()
+                ).withStyle(ChatFormatting.GREEN), false);
+            } else {
+                String reasonKey = diag.skipReason() != null
+                        ? "recipesense.skip." + diag.skipReason().name().toLowerCase(Locale.ROOT)
+                        : "recipesense.skip.incompatible_with_module";
+                source.sendSuccess(() -> Component.translatable(
+                        "recipesense.command.inspect.blocked",
+                        diag.hutDisplayName(),
+                        diag.buildingLevel(),
+                        Component.translatable(reasonKey)
+                ).withStyle(ChatFormatting.GRAY), false);
+            }
+        }
+        return 1;
+    }
+
+    private static int executeSimulate(CommandContext<CommandSourceStack> context, String rawTarget, String hutFilter) {
+        CommandSourceStack source = context.getSource();
+        IColony colony = resolveTargetColony(source);
+        if (colony == null) {
+            return 0;
+        }
+        Set<String> group = new LinkedHashSet<>();
+        String trimmed = rawTarget == null ? "" : rawTarget.trim();
+        if (trimmed.startsWith("#")) {
+            ResourceLocation tagId = ResourceLocation.tryParse(trimmed.substring(1));
+            ITagManager<Item> tagManager = ForgeRegistries.ITEMS.tags();
+            if (tagId != null && tagManager != null) {
+                TagKey<Item> tagKey = TagKey.create(Registries.ITEM, tagId);
+                for (Item item : tagManager.getTag(tagKey)) {
+                    ResourceLocation key = ForgeRegistries.ITEMS.getKey(item);
+                    if (key != null) {
+                        group.add(key.toString());
+                    }
+                }
+            }
+        } else if (!trimmed.isEmpty()) {
+            group.add(trimmed);
+        }
+        if (group.isEmpty()) {
+            source.sendFailure(Component.translatable("recipesense.command.simulate.empty", rawTarget));
+            return 0;
+        }
+        SyncReport report = RecipeSenseMod.getService().simulateDemand(
+                source.getServer(), colony, List.of(Set.copyOf(group)), hutFilter
+        );
+        source.sendSuccess(() -> Component.translatable(
+                "recipesense.command.simulate.summary",
+                trimmed,
+                report.colonyName(),
+                report.totalTaught(),
+                report.totalSkipped()
+        ).withStyle(report.totalTaught() > 0 ? ChatFormatting.GREEN : ChatFormatting.YELLOW), false);
+        if (report.totalTaught() == 0 && !report.skippedCounts().isEmpty()) {
+            sendSkipReasons(source, report.skippedCounts());
+        }
         return 1;
     }
 

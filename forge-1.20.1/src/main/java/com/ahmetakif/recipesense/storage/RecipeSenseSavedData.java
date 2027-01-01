@@ -20,6 +20,7 @@ public final class RecipeSenseSavedData extends SavedData {
     public static final String DATA_NAME = "recipesense_taught_recipes";
 
     private static final String TAG_MODULES = "modules";
+    private static final String TAG_PAUSED_COLONIES = "paused_colonies";
     private static final String TAG_DIMENSION = "dimension";
     private static final String TAG_COLONY_ID = "colony_id";
     private static final String TAG_BUILDING_KEY = "building_key";
@@ -67,6 +68,15 @@ public final class RecipeSenseSavedData extends SavedData {
         }
 
         tag.put(TAG_MODULES, modulesTag);
+
+        ListTag pausedTag = new ListTag();
+        for (TaughtRecipeTracker.ColonyKey colonyKey : tracker.snapshotPausedColonies()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString(TAG_DIMENSION, colonyKey.dimensionId());
+            entry.putInt(TAG_COLONY_ID, colonyKey.colonyId());
+            pausedTag.add(entry);
+        }
+        tag.put(TAG_PAUSED_COLONIES, pausedTag);
         return tag;
     }
 
@@ -109,6 +119,19 @@ public final class RecipeSenseSavedData extends SavedData {
         }
 
         data.tracker.restore(snapshots);
+
+        if (tag.contains(TAG_PAUSED_COLONIES, Tag.TAG_LIST)) {
+            ListTag pausedTag = tag.getList(TAG_PAUSED_COLONIES, Tag.TAG_COMPOUND);
+            Set<TaughtRecipeTracker.ColonyKey> paused = new LinkedHashSet<>();
+            for (int i = 0; i < pausedTag.size(); i++) {
+                CompoundTag entry = pausedTag.getCompound(i);
+                String dimension = entry.getString(TAG_DIMENSION);
+                if (!dimension.isBlank()) {
+                    paused.add(new TaughtRecipeTracker.ColonyKey(dimension, entry.getInt(TAG_COLONY_ID)));
+                }
+            }
+            data.tracker.restorePausedColonies(paused);
+        }
         return data;
     }
 }

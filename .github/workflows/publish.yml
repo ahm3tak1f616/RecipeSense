@@ -1,0 +1,55 @@
+name: Publish Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+concurrency:
+  group: publish-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+jobs:
+  build:
+    uses: ./.github/workflows/build-mod.yml
+    with:
+      release-tag: ${{ github.event.release.tag_name }}
+  modrinth:
+    needs: build
+    if: ${{ vars.MODRINTH_PROJECT_ID != '' }}
+    uses: ./.github/workflows/publish-modrinth.yml
+    with:
+      mod-version: ${{ needs.build.outputs.mod-version }}
+      artifact-name: ${{ needs.build.outputs.artifact-name }}
+      release-type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
+      changelog: ${{ github.event.release.body }}
+    secrets:
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+  curseforge:
+    needs: build
+    if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
+    uses: ./.github/workflows/publish-curseforge.yml
+    with:
+      mod-version: ${{ needs.build.outputs.mod-version }}
+      artifact-name: ${{ needs.build.outputs.artifact-name }}
+      release-type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
+      changelog: ${{ github.event.release.body }}
+    secrets:
+      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+  github:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact-name }}
+          path: build/libs
+      - name: Apply standard release title and attach both jars
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TITLE: RecipeSense ${{ github.event.release.tag_name }}
+        run: |
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TITLE"
+          gh release upload "$RELEASE_TAG" build/libs/*.jar --repo "$GITHUB_REPOSITORY" --clobber

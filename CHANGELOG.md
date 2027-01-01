@@ -1,13 +1,15 @@
 # Changelog
 
-## [1.0.0] — 2026-12-14
+## [1.0.0] — 2027-01-01
 
 ### Added
 
 - **Dual-Loader Release (NeoForge 1.21.1 + Forge 1.20.1):** Shared-sources multi-module build (`common/`, `neoforge-1.21.1/`, `forge-1.20.1/`) supporting **Minecraft 1.21.1 (NeoForge 21.1.268+, Java 21)** and **Minecraft 1.20.1 (Forge 47.3.0+, Java 17)** with **MineColonies 1.1.0+**.
-- **Demand-Driven & Proactive Teaching:** Periodic colony scanner (`RecipeSenseEngine`) supporting `DEMAND_DRIVEN`, `PROACTIVE`, and `MANUAL_ONLY` modes for both crafting-grid and smelting crafter modules (`DemandResolver`, `StapleResolver`).
-- **Progression & Slot Budgeting:** Enforces per-recipe building-level requirements, University research unlocks, per-scan rate limits (`max_recipes_per_scan`), reserved manual slots (`reserved_free_slots`), and optional unused-recipe eviction (`auto_prune_unused`).
-- **Manual Recipe Protection:** Tracks RecipeSense-taught recipes per hut module in `SavedData` (`TaughtRecipeTracker`, `RecipeSenseSavedData`) so `auto_prune_unused` and `/recipesense clear-auto` preserve player-taught recipes.
-- **Modpack & Server Filters:** Added `allow_modded_recipes`, `item_whitelist`, `item_blacklist`, `mod_blacklist`, `tag_blacklist`, and `blacklisted_huts` controls.
-- **In-Game Settings & Config:** Tabbed config screen (`General`, `Balance`, `Crafters`, `Filters`) accessible via **Mods → RecipeSense → Config**, backed by `config/recipesense-common.toml` with live `ModConfigEvent.Reloading` updates.
-- **Commands:** Added `/recipesense status`, `/recipesense preview`, `/recipesense sync`, `/recipesense toggle`, `/recipesense clear-auto`, and `/recipesense reload` with colony member, Officer/`MANAGE_HUTS`, and OP level 2 permission checks.
+- **Demand-Driven & Proactive Teaching:** Periodic colony scanner (`RecipeSenseEngine`) supporting `DEMAND_DRIVEN`, `PROACTIVE`, and `MANUAL_ONLY` modes for both crafting-grid and smelting crafter modules (`DemandResolver`, `StapleResolver`). Choice-set demand grouping ensures tag/tool requests teach only a single satisfying recipe instead of flooding hut slots.
+- **Deterministic Ranking & Progression Gates:** Ranks huts (higher level / more open slots first) and candidates (prefers vanilla/canonical smelting and crafting over reversible storage-block/nugget unpacking). Evaluates multiple `CustomRecipe` progression gates with OR semantics alongside per-scan rate limits (`max_recipes_per_scan`), reserved manual slots (`reserved_free_slots`), and rate-limit-safe unused-recipe eviction (`auto_prune_unused`).
+- **Manual Recipe Protection & Per-Colony Pause:** Tracks RecipeSense-taught recipes and per-colony pause state in `SavedData` (`TaughtRecipeTracker`, `RecipeSenseSavedData`) so `auto_prune_unused` and `/recipesense clear-auto` preserve player-taught recipes.
+- **Modpack & Server Filters:** Added `allow_modded_recipes`, `avoid_storage_unpacking`, `item_whitelist`, `item_blacklist`, `mod_blacklist`, `tag_blacklist`, `recipe_id_blacklist`, `whitelisted_huts`, `blacklisted_huts`, `min_building_level`, `max_auto_recipes_per_hut`, and `custom_staples` controls, plus datapack item tags (`#recipesense:blacklisted_outputs`, `#recipesense:whitelisted_outputs`, `#recipesense:preferred_ingredients`).
+- **In-Game Settings & Config:** Tabbed config screen (`General`, `Balance`, `Crafters`, `Filters`) accessible via **Mods → RecipeSense → Config**, backed by `config/recipesense-common.toml` with live `ModConfigEvent.Reloading`, disk reload on `/recipesense reload`, and recipe index invalidation on datapack reload.
+- **Commands:** Added `/recipesense status`, `/recipesense preview` (with top skip reasons), `/recipesense sync`, `/recipesense toggle` (per-colony) / `/recipesense toggle global` (OP 2), `/recipesense clear-auto`, `/recipesense reload`, `/recipesense inspect <item>`, and `/recipesense simulate <item|#tag> [hut]` with greedy hut-filter parsing for namespaced IDs and coordinates.
+- **Optional Client Compatibility:** Added `displayTest = "IGNORE_SERVER_VERSION"` so vanilla/unmodded clients can join servers running RecipeSense.
+- **Automated Testing & Release Pipeline:** Expanded JUnit 5 unit test suite (`common/`), added real headless MineColonies GameTests (`runGameTestServer`) for both NeoForge 1.21.1 and Forge 1.20.1, added `verifyJars` packaging checks, GitHub Actions release/publish workflows, Dependabot config, and `SECURITY.md`.

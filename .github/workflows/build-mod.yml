@@ -1,25 +1,45 @@
 name: Build RecipeSense
 on:
   workflow_call:
+    inputs:
+      release-tag:
+        type: string
+        default: ''
+    outputs:
+      mod-version:
+        value: ${{ jobs.build.outputs.mod-version }}
+      artifact-name:
+        value: ${{ jobs.build.outputs.artifact-name }}
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      mod-version: ${{ steps.metadata.outputs.mod-version }}
+      artifact-name: ${{ steps.metadata.outputs.artifact-name }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate build and release metadata
+        id: metadata
+        env:
+          RELEASE_TAG: ${{ inputs.release-tag }}
+        run: node .github/scripts/release-metadata.mjs
       - uses: ./.github/actions/setup-build
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew forge-1.20.1/gradlew neoforge-1.21.1/gradlew
       - name: Build and verify both editions
-        run: ./gradlew :common:build buildNeoForge buildForge collectJars --no-build-cache --console=plain
+        run: ./gradlew :common:build buildNeoForge buildForge collectJars verifyJars --no-build-cache --console=plain
       - name: Store production jars
         uses: actions/upload-artifact@v4
         with:
-          name: recipesense-jars
+          name: ${{ steps.metadata.outputs.artifact-name }}
           path: |
-            build/libs/recipesense-*-1.20.1-forge.jar
-            build/libs/recipesense-*-1.21.1-neoforge.jar
+            build/libs/recipesense-${{ steps.metadata.outputs.mod-version }}-1.20.1-forge.jar
+            build/libs/recipesense-${{ steps.metadata.outputs.mod-version }}-1.21.1-neoforge.jar
           if-no-files-found: error
           retention-days: 14
